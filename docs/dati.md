@@ -1,7 +1,7 @@
 # I dati pubblici che servono
 
 Ogni dataset qui ha **licenza, dimensione e link**, e dice esplicitamente **che cosa non è stato verificato**.
-Un dataset non si usa finché la sua licenza non è stata letta e scritta qui (regola 11 del `CLAUDE.md`), e un file
+Un dataset non si usa finché la sua licenza non è stata letta e scritta qui (regola 12 del `CLAUDE.md`), e un file
 grande non si scarica senza prima dire nome, fonte e dimensione e avere il permesso.
 
 **Verifiche del 26 dicembre 2026.** I numeri qui sotto o sono citati dal paper, o sono stati contati direttamente

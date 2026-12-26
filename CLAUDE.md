@@ -30,7 +30,7 @@ src/tcell_sim/
 models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
-scripts/          the deterministic work of rule 7, and the repository's own checks:
+scripts/          the deterministic work of rule 8, and the repository's own checks:
                   structure_check.py (`make structure`), rules_check.py (`make rules`),
                   findings.py, which writes and checks the notebook (`make findings`)
 studies/          one folder per reproduction: its protocol, its code, its results together
@@ -94,41 +94,47 @@ Python module, a Rust `mod`, a JS module), and "public" as what it lets others c
 ## Working rules
 
 1. **Think before coding.** State assumptions; if several readings exist, say so; if unclear, ask.
-2. **Simplicity first.** Minimum code that solves the problem; no speculative options or abstractions.
-3. **Surgical changes.** Touch only what the task needs; report unrelated problems in `TECH_DEBT.md`.
-4. **Goal-driven.** Turn the task into checks: a test that fails, then passes.
-5. **Proven libraries before own code.** When a widely used, maintained library already solves the problem (SBML
+2. **Say a mistake or a trap at once.** The moment you see you are getting something wrong, or that there is a
+   trap, say so and stop: do not work out the way out alone. A mistake already made, a number of yours that does
+   not add up, two runs of the same code that disagree, an estimate that may throw work away, any choice that can
+   lose data or time, a licence that turns out to forbid what the plan assumed. One sentence with the fact behind
+   it, then wait for the answer. Fixing it alone and reporting afterwards is not acceptable even when the fix
+   works: the decision was the owner's.
+3. **Simplicity first.** Minimum code that solves the problem; no speculative options or abstractions.
+4. **Surgical changes.** Touch only what the task needs; report unrelated problems in `TECH_DEBT.md`.
+5. **Goal-driven.** Turn the task into checks: a test that fails, then passes.
+6. **Proven libraries before own code.** When a widely used, maintained library already solves the problem (SBML
    parsing, ODE solving, Parquet, single-cell data), use it instead of writing your own. Before adding it, know
    how it works, check it is maintained and **that its licence fits an Apache-2.0 project**, and say in one line
    why it was chosen. Not for a few lines of obvious code: a dependency has a cost too.
-6. **Tests never touch the network, a real model, or a downloaded dataset.** Recorded fixtures in
+7. **Tests never touch the network, a real model, or a downloaded dataset.** Recorded fixtures in
    `tests/<area>/fixtures/`, and a fake backend passed in as an argument. Live calls and real weights are for a
    reproduction run only.
-7. **Scripts for everything deterministic.** Numbers, counts, checks, formats, data transforms and statistics are
+8. **Scripts for everything deterministic.** Numbers, counts, checks, formats, data transforms and statistics are
    done by a script, never by the model: a learned model only predicts what it was trained to predict. The script
    lives in the repo (`scripts/` or the package, with a Makefile target), is tested and committed, and is reused
    or adjusted instead of rewritten. Throwaway exploration stays out until it is needed twice.
 
 ## The rules that are specific to this project
 
-8. **No module is added until the previous one reproduces real experimental data.** The phase table in the
+9. **No module is added until the previous one reproduces real experimental data.** The phase table in the
    `README.md` says what closes each phase. A phase is not closed because the code runs.
-9. **Every module is compared with a simple baseline**, and the comparison is published with the result. A
+10. **Every module is compared with a simple baseline**, and the comparison is published with the result. A
    complicated model that does not beat the baseline is not kept.
-10. **Every result declares its provenance**: `simulated`, `learned` or `measured`. A 3D image declares whether it
+11. **Every result declares its provenance**: `simulated`, `learned` or `measured`. A 3D image declares whether it
     is **illustrative** or **model-driven**; only the second counts as scientific, and the label is on the image,
     not in a caption somewhere else.
-11. **A dataset is used only once its licence is read and recorded** in `docs/dati.md`, with its size and link,
+12. **A dataset is used only once its licence is read and recorded** in `docs/dati.md`, with its size and link,
     and with what was not verified marked as not verified. **Never download a large file without first telling
     the user its name, source and size, and getting permission.**
-12. **A measurement beats a prediction, always.** When a public dataset already answers the question, the answer
+13. **A measurement beats a prediction, always.** When a public dataset already answers the question, the answer
     is read from the data, and a learned model is built only for what the data do not cover. This is why phase 1
     starts from GSE314342 and GSE190604 and not from a model.
-13. **State's code is never adapted and its weights are never redistributed.** Its code is CC BY-NC-SA 4.0, whose
+14. **State's code is never adapted and its weights are never redistributed.** Its code is CC BY-NC-SA 4.0, whose
     ShareAlike clause would make Apache-2.0 impossible here; its weights carry a licence whose section 1.4
     excludes research sponsored by a commercial entity. Only its outputs are free, and only those may ever be
     used. `NOTICE` records this; `docs/findings.md` records the sources.
-14. **Perturbation data say what a gene does, not which gene a variant regulates.** The second question belongs
+15. **Perturbation data say what a gene does, not which gene a variant regulates.** The second question belongs
     to eQTL and fine-mapping. Never let a report blur the two: the evidence this project adds is real but weaker,
     and a neurologist will notice the difference before anyone else does.
 

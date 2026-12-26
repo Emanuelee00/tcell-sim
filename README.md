@@ -25,9 +25,11 @@ chiusa, cioè quando l'ambiente di vEcoli gira e riproduce un risultato pubblica
 1. Nessun modulo si aggiunge finché il precedente non riproduce dati sperimentali reali.
 2. Ogni modulo si confronta con un metodo semplice di riferimento. Un modello complicato che non lo batte non serve.
 3. Ogni risultato dichiara il suo stato: **simulato**, **appreso** o **misurato**.
-4. Ogni immagine 3D dichiara se è **illustrativa** o **guidata dal modello**. Solo la seconda è scientifica.
-5. Formati standard: SBML per i modelli, Parquet per i risultati, AnnData per i dati di singola cellula.
-6. Nessun numero, nome di dataset o risultato inventato. Quello che il progetto stabilisce sta in
+4. **Un dato misurato batte una previsione, sempre.** Se un dataset pubblico risponde già alla domanda, la
+   risposta si legge dai dati; il modello appreso serve solo per quello che i dati non coprono.
+5. Ogni immagine 3D dichiara se è **illustrativa** o **guidata dal modello**. Solo la seconda è scientifica.
+6. Formati standard: SBML per i modelli, Parquet per i risultati, AnnData per i dati di singola cellula.
+7. Nessun numero, nome di dataset o risultato inventato. Quello che il progetto stabilisce sta in
    [`docs/findings.md`](docs/findings.md) con la sua fonte.
 
 Le regole per intero, e la mappa delle cartelle, stanno in [`CLAUDE.md`](CLAUDE.md).
@@ -62,8 +64,8 @@ leucemica.
 Al suo posto ci sono **dati misurati**: [GSE314342](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE314342)
 (CRISPRi, 12.779 geni spenti in cellule T CD4+ primarie, 4 donatori) e
 [GSE190604](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE190604) (CRISPRa, 73 geni accesi in T primarie).
-**Entrambi contengono TNFRSF1A**, in direzioni opposte. Un dato misurato batte una previsione, sempre: è la
-regola 3 di questo progetto. Il dettaglio, con licenze e dimensioni, è in [`docs/dati.md`](docs/dati.md).
+**Entrambi contengono TNFRSF1A**, in direzioni opposte. Un dato misurato batte una previsione, sempre: è una
+delle regole qui sotto. Il dettaglio, con licenze e dimensioni, è in [`docs/dati.md`](docs/dati.md).
 
 Il modulo appreso non sparisce: cambia mestiere. Smette di prevedere quello che i dati già dicono e serve solo per
 i casi che i dati **non** coprono — come PLEKHG6, che in nessun dataset su T primarie è perturbabile.
