@@ -157,6 +157,23 @@ Python module, a Rust `mod`, a JS module), and "public" as what it lets others c
 15. **Perturbation data say what a gene does, not which gene a variant regulates.** The second question belongs
     to eQTL and fine-mapping. Never let a report blur the two: the evidence this project adds is real but weaker,
     and a neurologist will notice the difference before anyone else does.
+16. **The handoff of THIS project is long, and that is deliberate.** `HANDOFF.md` is rewritten at the end of
+    every session that changed anything, and here it is held to a higher bar than the short note that word
+    usually means, because of what this work is made of: the decisions that cost the most were **negative**
+    (State dropped over its licence, Recon3D dropped over a missing one, 160 GB of raw data avoided), and a
+    negative decision leaves no code behind. Nothing in the repository shows it except the sentence that
+    records it. A thin handoff loses those first, and the next session spends a day earning them again.
+    Three things also live **outside** the repository and outside `uv.lock` -- the vEcoli checkout on Python
+    3.14.11, Nextflow copied by hand, and a 1.8 TB S3 bucket of which only parts are reachable on 8 GB of RAM
+    -- so a handoff that names only this repository describes less than half the state.
+    It therefore carries, every time: **where each phase stands** and what closes the one in flight; **what is
+    running or half-done**, with its exact command and log path; **what was decided and ruled out since the
+    last handoff, with the reason**; **the measured numbers a decision rests on**, copied, not recalled; **what
+    the next session should do first**; and **what is still unknown**, stated as a question.
+    It does not repeat the other two files, and the three never merge: `docs/findings.md` holds what is
+    established and stays true, `TECH_DEBT.md` holds what is broken and ages on purpose, `HANDOFF.md` holds
+    where the work stands today and goes stale the moment work resumes. A fact that stays true belongs in the
+    notebook even when a handoff quotes it.
 
 ## Tools
 
