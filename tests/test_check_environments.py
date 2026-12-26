@@ -4,17 +4,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from check_environments import Probe, our_python, report, vecoli  # noqa: E402
+from check_environments import VECOLI_PACKAGES, Probe, our_python, report, vecoli  # noqa: E402
 
 
-def make_vecoli(root: Path, venv: bool = True, python: str = "python3.14") -> Path:
-    """A folder shaped like a vEcoli checkout, with or without its virtual environment."""
+def make_vecoli(root: Path, venv: bool = True, python: str = "python3.14", packages: int | None = None) -> Path:
+    """A folder shaped like a vEcoli checkout, with or without its venv and with N packages in it."""
     root.mkdir(parents=True, exist_ok=True)
     (root / "pyproject.toml").write_text('requires-python = "==3.14.11"\n')
     if venv:
         (root / ".venv" / "bin").mkdir(parents=True)
         (root / ".venv" / "bin" / "python").write_text("")
-        (root / ".venv" / "lib" / python).mkdir(parents=True)
+        site = root / ".venv" / "lib" / python / "site-packages"
+        site.mkdir(parents=True)
+        for n in range(VECOLI_PACKAGES if packages is None else packages):
+            (site / f"package{n}").mkdir()
     return root
 
 
@@ -92,3 +95,17 @@ def test_our_own_environment_is_whole_when_the_tests_run():
 def test_every_probe_explains_itself():
     for probe in our_python():
         assert probe.detail, f"{probe.name} says nothing about what was seen"
+
+
+def test_a_venv_whose_packages_are_still_installing_is_not_ready(tmp_path):
+    # Measured 2026-12-27: the .venv folder appears the moment `uv sync` starts, and the first version of
+    # this check reported 7/7 while 293 packages were still downloading.
+    probes = vecoli(make_vecoli(tmp_path / "vecoli", packages=0))
+    half_done = next(p for p in probes if "packages" in p.name)
+    assert half_done.found is False
+    assert "unfinished or failed" in half_done.detail
+
+
+def test_a_finished_install_is_ready(tmp_path):
+    probes = vecoli(make_vecoli(tmp_path / "vecoli"))
+    assert next(p for p in probes if "packages" in p.name).found is True

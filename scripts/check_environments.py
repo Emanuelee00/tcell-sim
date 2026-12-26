@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OURS = ("h5py", "fsspec")
 #: vEcoli pins this exact version in its pyproject.toml, so its venv must report it.
 VECOLI_PYTHON = "3.14.11"
+#: vEcoli's uv.lock holds 293 packages, counted on the file. A site-packages far below that is a sync
+#: that is still running or that stopped: the threshold is deliberately loose, it only has to beat "a few".
+VECOLI_PACKAGES = 200
 
 
 @dataclass(frozen=True)
@@ -89,6 +92,23 @@ def vecoli(root: Path) -> list[Probe]:
         wanted = f"python{VECOLI_PYTHON.rsplit('.', 1)[0]}"
         probes.append(
             Probe(f"vEcoli venv on {VECOLI_PYTHON}", found == wanted, f"{found} (expected {wanted})", ours=False)
+        )
+        # The folder appears the moment `uv sync` starts and the packages land over the following minutes, so
+        # a probe that stops at the folder says "ready" while 293 packages are still downloading. Measured
+        # 2026-12-27: it reported 7/7 mid-install. Count what is actually in there.
+        packages = root / ".venv" / "lib" / found / "site-packages"
+        installed = len([p for p in packages.iterdir() if not p.name.startswith("_")]) if packages.is_dir() else 0
+        probes.append(
+            Probe(
+                "vEcoli packages installed",
+                installed >= VECOLI_PACKAGES,
+                f"{installed} in site-packages"
+                + (
+                    ""
+                    if installed >= VECOLI_PACKAGES
+                    else f", expected about {VECOLI_PACKAGES}: `uv sync` is unfinished or failed"
+                ),
+            )
         )
     for tool, why in (("java", "Nextflow runs on it"), ("nextflow", "it runs vEcoli's workflow")):
         where = shutil.which(tool)
