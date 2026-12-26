@@ -20,12 +20,30 @@ range-request su Zenodo, senza autenticazione.
 
 ### Il caso di prova: TNFRSF1A contro PLEKHG6
 
-Controllato **sulle liste di guide reali**, non sul testo dei paper.
+Controllato **sulle liste di guide reali**, non sul testo dei paper. La colonna di GSE314342 è stata rimisurata
+da questo repository; le altre due no, e la differenza è segnata.
 
 | Gene | GSE314342 (CRISPRi) | GSE190604 (CRISPRa) | GSE119450 |
 |---|---|---|---|
-| **TNFRSF1A** | presente, ~1.700 cellule | presente, **1.260 cellule** a singola guida | assente |
-| **PLEKHG6** | **assente** dalla libreria (ci sono PLEKHG1-G5) | assente | assente |
+| **TNFRSF1A** | ✅ **perturbato e misurato** | presente, **1.260 cellule** a singola guida | assente |
+| **PLEKHG6** | ✅ **non perturbato, solo misurato** | assente | assente |
+| **PLEKHG5** | ✅ perturbato e misurato | — | — |
+| | **misurato qui**, `make`-abile: vedi sotto | riferito da una ricerca | riferito da una ricerca |
+
+**La colonna di GSE314342 si rifà in un minuto**, ed è il modo in cui è stata ottenuta:
+
+```bash
+uv run python scripts/gene_in_library.py \
+  --source "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9393nnn/GSM9393828/suppl/GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5" \
+  --gene TNFRSF1A --gene PLEKHG6 --gene PLEKHG5
+```
+
+Il file dichiara **27.272** feature `CRISPR Guide Capture` e **18.130** feature `Gene Expression`.
+
+**Le altre due colonne non sono state rifatte qui.** Vengono da una ricerca che ha scaricato e contato i file,
+e sono credibili, ma `scripts/gene_in_library.py` legge solo `.h5` in formato 10x, mentre GSE190604 e GSE119450
+distribuiscono matrici `.mtx.gz` con le chiamate delle guide in un file a parte. Rifarle richiederebbe un
+lettore che oggi non serve: si scriverà quando quei dataset entreranno davvero nella fase 1.
 
 Su TNFRSF1A ci sono quindi **perdita e guadagno di funzione**, nello stesso tipo cellulare, da due laboratori.
 PLEKHG6 **non è perturbabile** in nessun dataset su T primarie, ma **è misurato come lettura** in entrambi i
