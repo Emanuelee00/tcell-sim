@@ -87,3 +87,18 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** scripts/gene_in_library.py letto su GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5 (GSE314342), via range-request HTTP, senza scaricare il file. Il file dichiara 27272 feature CRISPR Guide Capture e 18130 feature Gene Expression. TNFRSF1A: perturbed=True, measured=True. PLEKHG6: perturbed=False, measured=True. PLEKHG5: perturbed=True, measured=True. IL2: perturbed=True, measured=True.
 - **Source:** https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9393nnn/GSM9393828/suppl/GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5
 - **Matters:** E la verifica di prima mano, non la relazione di una ricerca: lo stesso script la rifa in un minuto su qualunque altro campione. Conferma che il caso di prova si percorre in una direzione sola, e che l-asimmetria PLEKHG1-G5 contro G6 e reale.
+
+## 2026-12-27 · uv 0.11.26 non conosce Python 3.14.11 e blocca l-installazione di vEcoli
+- **Value:** uv sync --frozen --extra dev nel clone di vEcoli si ferma con: "error: No interpreter found for Python 3.14.11 in managed installations or search path" e il suggerimento "uv embeds available Python downloads and may require an update". uv python list --all-versions con 0.11.26 arrivava a 3.14.6. Risolto con uv self update, da 0.11.26 a 0.14.0, che elenca cpython-3.14.11-linux-x86_64-gnu come scaricabile.
+- **Source:** https://github.com/astral-sh/uv/releases/tag/0.14.0
+- **Matters:** vEcoli pinna requires-python ==3.14.11 esatto. Senza aggiornare uv, la fase 0 non parte affatto, e il messaggio di errore non dice che la cura e aggiornare uv.
+
+## 2026-12-27 · Il clone di vEcoli: 407 MB con --filter=blob:none invece di 1,43 GB
+- **Value:** git clone --filter=blob:none del repository CovertLab/vEcoli produce una cartella di 407 MB, misurata con du -sh il 2026-12-27. L-API di GitHub dichiara il repository a 1503888 KB, cioe 1,43 GiB. Il README di vEcoli consiglia esso stesso --filter=blob:none "to speed up the clone and save disk space". HEAD al momento del clone: ceae293bf611692997c92e5e6624ef26705916f8.
+- **Source:** https://github.com/CovertLab/vEcoli
+- **Matters:** Un quarto dello spazio e del tempo, e i file mancanti si scaricano da soli quando servono. Su una macchina con 8 GB di RAM e un progetto che ne avra altri da clonare, la differenza conta.
+
+## 2026-12-27 · Nextflow: get.nextflow.io e il lanciatore, non un installatore
+- **Value:** curl -fsSL https://get.nextflow.io restituisce uno script di 506 righe (Apache-2.0) che E il comando nextflow: scarica il jar in NXF_HOME alla prima esecuzione e poi si esegue. Non scrive nessun binario separato, quindi "installarlo" significa copiare quello script sul PATH. Fatto in ~/.local/bin/nextflow. Con NXF_VER=25.10.4 (il valore che il file .env di vEcoli pinna) risponde: version 25.10.4 build 11173, created 10-02-2026. Lo script accetta Java da 17 a 26; su questa macchina c-e il 17.
+- **Source:** https://get.nextflow.io
+- **Matters:** Cercare un binario installato dopo averlo lanciato non lo trova, e fa credere che l-installazione sia fallita quando invece aveva gia funzionato.

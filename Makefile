@@ -1,7 +1,7 @@
 # The project's commands. `make` alone lists them.
 # Every rule a CLAUDE.md states and a command can decide is checked here, so a rule is never only an intention.
 
-.PHONY: help check lint structure rules findings test
+.PHONY: help check lint env structure rules findings test
 
 help:  # list the commands
 	@grep -hE '^[a-z][a-z-]*:.*#' $(MAKEFILE_LIST) | sed 's/:.*#/\t/' | expand -t24
@@ -12,6 +12,9 @@ lint:  # the lockfile is in step, and the code is linted and formatted
 	uv lock --check
 	uv run ruff check
 	uv run ruff format --check
+
+env:  # can this machine run what the current phase needs, and what is missing
+	uv run python scripts/check_environments.py
 
 structure:  # folders, public surface and depth, against the rules of CLAUDE.md
 	python3 scripts/structure_check.py

@@ -47,6 +47,21 @@ Data flows one way: `expression | signalling | metabolism -> results -> viewer`.
 no module imports another module. **The viewer reads results, never the model**, so the model and the graphics can
 change without touching each other.
 
+## Where this project ends up
+
+**tcell-sim will become part of ms-contradictions**, whose audit asks which gene drives a multiple sclerosis
+risk locus. That is the reason this project exists, and it decides the boundary between them:
+
+- **The join is one FILE, written here and read there, never an import.** For a gene and a cell type, what the
+  measured perturbation data say, each value carrying its provenance. One way: nothing here reads that project.
+- **A file and not an import** because the evidence has to be readable by a person before it is read by code.
+  A neurologist checking a verdict opens the file; a function call leaves nothing to open.
+- The boundary also survives what this project depends on: vEcoli pins Python `==3.14.11` and this project runs
+  3.12, so parts of this work already cannot share one environment. A file is the only join that holds for all
+  of them.
+- **Never work in that repository from here.** A change there is made there, in its own session, against its
+  own rules.
+
 ## Where the design comes from
 
 The module architecture is modelled on [vEcoli](https://github.com/CovertLab/vEcoli): one module per biological
