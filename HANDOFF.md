@@ -97,10 +97,11 @@ Copiati da ciò che li ha prodotti, non ricordati.
 
 ## Che cosa resta ignoto
 
+✅ *Risolto alle 01:05: la licenza dei dati CZI è **MIT**, letta sulla pagina del dataset. Niente ShareAlike, niente divieto commerciale. Era l'ultima licenza non letta fra quelle su cui il progetto poggia.*
+
+
 - **I 10.282 geni misurati nelle statistiche sono meno dei 18.130 della matrice.** Con quale criterio sono
   stati filtrati? Il `data_sharing_readme.md` non lo dice.
 - **PLEKHG6 non è fra i 10.282**, quindi il caso di prova TNFRSF1A contro PLEKHG6 si percorre in una
   direzione sola. Resta da decidere se cercare un secondo gene di controllo che sia misurato.
-- **La licenza dei dati CZI non è stata letta.** Il codice del paper è MIT; i dati sul bucket no. Da fare
-  prima di pubblicare qualunque numero che ne derivi. ⬅️ **questo blocca la pubblicazione, non l'analisi**
 - **Il repository non ha un remote**, e `CITATION.cff` dichiara un URL GitHub che non esiste ancora.
