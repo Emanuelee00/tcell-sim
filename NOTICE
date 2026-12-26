@@ -1,0 +1,24 @@
+tcell-sim
+Copyright 2026 Emanuele Ielmini
+
+This product includes software developed as part of the tcell-sim project,
+licensed under the Apache License, Version 2.0.
+
+Provenance of the design
+------------------------
+The module architecture is modelled on vEcoli (https://github.com/CovertLab/vEcoli,
+Covert Lab): one module per biological process, configuration in files, results in
+Parquet. Only the architecture is reused. No parameter of a bacterial model is used
+here, because bacterial parameters do not hold for human cells.
+
+Optional backends with their own licence
+----------------------------------------
+State (https://github.com/ArcInstitute/state, Arc Institute) is an OPTIONAL backend of
+the expression module. It is installed separately by the user and its weights are never
+redistributed with this project. State carries its own licence, which restricts
+commercial use; that licence governs State, not this project. The expression module
+always ships a baseline implementation that does not depend on State, so that no part of
+this project requires a non-commercial dependency in order to run.
+
+Models and datasets obtained from third parties (SBML models, single-cell datasets)
+carry their own licences and are recorded, with their terms, in docs/dati.md.

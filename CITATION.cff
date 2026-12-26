@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "tcell-sim: a hybrid simulator of a human T cell"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Ielmini
+    given-names: Emanuele
+license: Apache-2.0
+repository-code: "https://github.com/Emanuelee00/tcell-sim"
+abstract: >-
+  A modular, open simulator of one human immune cell type, combining mechanistic
+  models of known pathways with a learned model of gene expression after
+  perturbation, to help decide which gene drives a multiple sclerosis risk locus.
+  It produces hypotheses to be tested in a laboratory, not measurements.

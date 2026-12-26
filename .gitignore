@@ -1,0 +1,19 @@
+# Downloaded datasets and run results: large, versioned by their source, never committed.
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# TypeScript (viewer/, from phase 4)
+node_modules/
+viewer/dist/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

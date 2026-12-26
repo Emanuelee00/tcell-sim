@@ -1,0 +1,46 @@
+[project]
+name = "tcell-sim"
+version = "0.0.0"
+description = "A hybrid simulator of a human T cell: known rules, a learned part, and a 3D view driven by results."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Emanuele Ielmini" }]
+
+# Phase 0 builds no simulator code, so the package has no runtime dependency yet.
+# A dependency enters here when a phase needs it, never in advance.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tcell_sim"]
+
+# Deliberately the same settings as ms-contradictions: scripts/structure_check.py, rules_check.py and
+# findings.py are shared copies, and a different line length or docstring convention here would make them
+# fail in one repo and pass in the other, then diverge the moment one of them is reformatted.
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+# D: docstrings on every module and public function, as CLAUDE.md asks.
+select = ["E", "F", "I", "B", "UP", "SIM", "D"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

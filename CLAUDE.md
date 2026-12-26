@@ -1,0 +1,152 @@
+# tcell-sim
+
+A hybrid simulator of **one** human cell type, the T cell: a core of known rules (mechanistic models), a part
+learned from data, and a 3D view in the browser driven by the results. Its purpose is to add one more piece of
+evidence, beside eQTL and LD, for deciding **which gene drives a multiple sclerosis risk locus**. The first test
+case is TNFRSF1A against PLEKHG6, on variant rs1800693. The output is a hypothesis for a laboratory to test, never
+a measurement.
+
+The user writes in Italian; the repo stays in English (code, comments, docstrings, commits, and this file).
+**Everything under `docs/` is written in Italian**, because it is what the user and his collaborators read.
+
+**Every value carries its provenance: `simulated`, `learned` or `measured`.** A number whose provenance is unknown
+does not enter a result. Never invent a parameter, a dataset name, a gene, or a number: if a thing was not
+verified, the text says it was not verified.
+
+Checks before every commit: `make check`. `make` alone lists the commands.
+
+## Map
+
+```
+src/tcell_sim/
+  core/           the contract between modules: what they exchange, and the provenance
+                  label (simulated | learned | measured) every value carries   [phase 5]
+  expression/     the learned module: gene perturbed in, expression change out.
+                  Two backends behind one interface: a baseline that is ours, and
+                  State as an optional, separately installed one                [phase 1]
+  signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
+  metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
+  results/        writing and reading results as Parquet                         [phase 1]
+models/           SBML model files only. No code here.
+viewer/           the TypeScript toolchain root: a browser view that reads Parquet
+                  results and never the model itself                             [phase 4]
+scripts/          the deterministic work of rule 7, and the repository's own checks:
+                  structure_check.py (`make structure`), rules_check.py (`make rules`),
+                  findings.py, which writes and checks the notebook (`make findings`)
+studies/          one folder per reproduction: its protocol, its code, its results together
+tests/            mirrors src/tcell_sim/
+docs/             prose only, in Italian: findings.md (what has been established, with its
+                  source), dati.md (every dataset with its licence, size and link)
+data/             datasets downloaded and run results (not committed)
+```
+
+A folder marked with a phase **does not exist on disk until that phase starts**: an empty package for a future
+phase is decoration. The map names it so its place is decided now instead of during a refactor.
+
+Data flows one way: `expression | signalling | metabolism -> results -> viewer`. Every module imports only `core`;
+no module imports another module. **The viewer reads results, never the model**, so the model and the graphics can
+change without touching each other.
+
+## Where the design comes from
+
+The module architecture is modelled on [vEcoli](https://github.com/CovertLab/vEcoli): one module per biological
+process, configuration in files, results in Parquet. **Only the architecture is reused, never the parameters**:
+bacterial parameters do not hold for human cells. This is a rule, not a preference.
+
+## Documentation: like a senior team
+
+- **This file** holds the rules for the whole project and the map above. Keep it short.
+- **A `CLAUDE.md` inside a package** only when the package is a unit of its own: its contract (what it receives,
+  what it returns, what it raises), its traps, how to test it. No `CLAUDE.md` in small sub-folders. Today: none,
+  because there is no package yet. Revisit when `expression/` has two backends, which is the first real contract.
+- **Every module** starts with a docstring (what it is for). **Every public function** has a docstring: what it
+  does, its arguments, what it returns, what it raises.
+- **Comments explain the why**: decisions, limits, traps (a licence that forbids redistribution, a parameter that
+  holds only at one temperature). Never a comment that repeats the code. A stale comment is worse than none:
+  update it in the same change.
+- When a change invalidates a package's `CLAUDE.md` or the map above, update them in the same commit.
+
+## Structure: one responsibility per folder
+
+These hold for every language here -- Python, TypeScript, Rust, SBML. Read "file" as a file that groups code (a
+Python module, a Rust `mod`, a JS module), and "public" as what it lets others call: an exported name, a `pub fn`.
+
+- Every folder has **one responsibility** and its name says which. Never a `utils`/`misc`/`common` folder.
+- Folder size is a warning light: aim for **about 5 entries** (files and sub-folders holding code; `__init__.py`,
+  `mod.rs` and non-code files not counted); **past 7**, stop and look again. Split only along a real
+  responsibility, never just to make the number fit.
+- Files: aim for **at most 5 public functions a file**, 7 at the very most.
+- Functions: one thing, readable without scrolling, about **25 lines**. **A reproduction script is the exception**:
+  `studies/*/` runs top to bottom on purpose, so a reader can follow it against the paper it reproduces. Split
+  those by step, with comments, not into functions.
+- A file first, a package later: never a package, module tree or crate for one small file.
+- **Depth: two or three levels, three at the most**, counted from the source root. Every level must answer a
+  question its parent does not, sayable in one sentence; if you cannot say it, the level is decoration.
+- **One toolchain root per language, at the top level**, each with its own manifest, and never runnable code
+  inside a folder that means something else: `models/` holds SBML and no code, `docs/` holds prose and no code,
+  a study's code lives with that study. Python: `pyproject.toml` with `src/` and `tests/`. TypeScript: `viewer/`
+  with its own `package.json`. Rust, if it ever arrives: `rust/` with its own `Cargo.toml`.
+- No import cycles. Imports at the top of the file.
+- **The rules above are checked by a command, not by memory**: `make structure` (and `make check`) runs
+  `scripts/structure_check.py`. A rule broken on purpose is waived **in that script**, with its reason, never
+  silenced.
+
+## Working rules
+
+1. **Think before coding.** State assumptions; if several readings exist, say so; if unclear, ask.
+2. **Simplicity first.** Minimum code that solves the problem; no speculative options or abstractions.
+3. **Surgical changes.** Touch only what the task needs; report unrelated problems in `TECH_DEBT.md`.
+4. **Goal-driven.** Turn the task into checks: a test that fails, then passes.
+5. **Proven libraries before own code.** When a widely used, maintained library already solves the problem (SBML
+   parsing, ODE solving, Parquet, single-cell data), use it instead of writing your own. Before adding it, know
+   how it works, check it is maintained and **that its licence fits an Apache-2.0 project**, and say in one line
+   why it was chosen. Not for a few lines of obvious code: a dependency has a cost too.
+6. **Tests never touch the network, a real model, or a downloaded dataset.** Recorded fixtures in
+   `tests/<area>/fixtures/`, and a fake backend passed in as an argument. Live calls and real weights are for a
+   reproduction run only.
+7. **Scripts for everything deterministic.** Numbers, counts, checks, formats, data transforms and statistics are
+   done by a script, never by the model: a learned model only predicts what it was trained to predict. The script
+   lives in the repo (`scripts/` or the package, with a Makefile target), is tested and committed, and is reused
+   or adjusted instead of rewritten. Throwaway exploration stays out until it is needed twice.
+
+## The rules that are specific to this project
+
+8. **No module is added until the previous one reproduces real experimental data.** The phase table in the
+   `README.md` says what closes each phase. A phase is not closed because the code runs.
+9. **Every module is compared with a simple baseline**, and the comparison is published with the result. A
+   complicated model that does not beat the baseline is not kept.
+10. **Every result declares its provenance**: `simulated`, `learned` or `measured`. A 3D image declares whether it
+    is **illustrative** or **model-driven**; only the second counts as scientific, and the label is on the image,
+    not in a caption somewhere else.
+11. **A dataset is used only once its licence is read and recorded** in `docs/dati.md`, with its size and link,
+    and with what was not verified marked as not verified. **Never download a large file without first telling
+    the user its name, source and size, and getting permission.**
+12. **State's weights are never redistributed**, and no part of this project may require State in order to run:
+    State restricts commercial use, and a non-commercial dependency on the critical path would make the whole
+    project non-commercial whatever `LICENSE` says.
+
+## Tools
+
+- **What the project establishes is written down** in `docs/findings.md`, by `scripts/findings.py add`, never by
+  hand: a result, a value, a verdict, a dataset's terms, a command that failed and why -- anything this project
+  would otherwise work out twice. Read it at the start of a session; `make check` verifies every source still
+  resolves. **A number is copied from the thing that produced it, never restated from memory or from a summary**,
+  with what makes it readable again: its units, its interval, its n. A model compresses; a compressed number is a
+  number nobody can check. That is why the notebook is a file in the repository.
+- `uv` for Python (3.12). Add dependencies with `uv add`; do not hand-edit `uv.lock`.
+- `make check`: `uv lock --check`, `ruff check`, `ruff format --check`, the structure check, the rules check, the
+  notebook check, and `pytest`.
+- Every language enters `make check` with its own linter, or it does not enter: **TypeScript, never bare
+  JavaScript**, with `tsc` and Biome, from phase 4.
+- The machine this runs on has **no GPU, 8 GB of RAM and 18 cores**. That is a design constraint, not a detail:
+  anything that needs a GPU runs elsewhere, and where it ran is recorded with the result.
+- Never commit a secret, a dataset, or model weights.
+
+## Commits
+
+Small, one verifiable unit each, a message that says what and why. No `Co-Authored-By` or other AI attribution.
+
+## End-of-work report
+
+What changed and why; how it was verified (commands and results); what is left open or risky; any rule you did not
+follow, and why.
