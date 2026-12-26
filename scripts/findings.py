@@ -35,6 +35,7 @@ NOTEBOOK = ROOT / "docs" / "findings.md" if (ROOT / "docs").is_dir() else ROOT /
 UNCOMMITTED = ("data", "__pycache__", "node_modules", "viewer/dist")
 
 SOURCES = (
+    re.compile(r"^https?://\S+$"),  # a page, which the entry itself should date
     re.compile(r"^PMID \d{7,9}$"),  # a study on PubMed
     re.compile(r"^doi:10\.\d{4,9}/\S+$"),  # a DOI, for a paper or a preprint
     re.compile(r"^(GSE\d+|E-\w+-\d+)$"),  # a dataset in GEO or ArrayExpress

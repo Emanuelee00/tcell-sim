@@ -7,3 +7,83 @@ refuses a source that does not resolve.
 
 This is not the list of what is wrong and still to do, and not where the work stands today: it is what stays
 true. It belongs to this project alone and travels by being copied.
+
+## 2026-12-26 · vEcoli richiede Python 3.14.11 esatto, non >=
+- **Value:** pyproject.toml di vEcoli: requires-python = "==3.14.11" (pin esatto, non un minimo), confermato in uv.lock riga 3. Mergiato il 2026-12-21 con la PR #458; prima era 3.12.16. Conseguenza: vEcoli e tcell-sim NON possono condividere un venv, e vEcoli vive in un clone suo. Il pin di tcell-sim a 3.12 resta valido solo se State lo accetta: da verificare.
+- **Source:** CovertLab/vEcoli@ceae293bf611692997c92e5e6624ef26705916f8
+- **Matters:** Avevo fissato tcell-sim a 3.12 dicendo che 3.14 era un rischio per vEcoli. Falso: vEcoli esige 3.14.11. I due ambienti vanno tenuti separati e comunicano per file, non per import.
+
+## 2026-12-26 · vEcoli: la ParCa chiede 8 GB, e la macchina ne ha 8,73
+- **Value:** configs/default.json di vEcoli: parca_options.memory_gb = 8, parca_options.cpus = 1, SIM_MEM = 4 GB, SIM_CPUS = 1. configs/test_installation.json alza solo cpus a 4 e lascia memory_gb a 8. Questa macchina: MemTotal 9150768 kB = 8,73 GiB, nproc 18. Nextflow (executor locale) fa fallire il run se un task chiede piu della RAM TOTALE, quindi 8 < 8,73 passa, ma di stretta misura. configs/two_generations.json, quello che gira in CI su un runner da 7 GB, abbassa parca_options.memory_gb a 6.
+- **Source:** CovertLab/vEcoli@ceae293bf611692997c92e5e6624ef26705916f8
+- **Matters:** La simulazione di prova gira qui, ma al limite: con una WSL2 configurata a 7,6 GiB fallirebbe prima di iniziare. Conviene copiare test_installation.json e mettere memory_gb a 6, come fa la configurazione che gira in CI.
+
+## 2026-12-26 · vEcoli: la FBA non usa un solver commerciale
+- **Value:** wholecell/utils/modular_fba.py ha _SOLVER_PREFERENCE = (S_GLPK, S_CPLEX_LINEAR, S_CPLEX_QUAD): GLPK e il default, via il pacchetto PyPI swiglpk 5.0.13. CPLEX e opzionale, importato in un try/except, e il modulo nf_cplex.py non e nemmeno nel repo. Il percorso nuovo (metabolism_redux.py) usa cvxpy 1.9.4 con solver=cp.GLOP, cioe GLOP di Google OR-Tools. Gurobi e MOSEK: zero occorrenze in tutto il repo. Licenza di vEcoli: MIT, "Copyright (c) 2022 Covert Lab". 39 stelle, creato 2020-09-08, ultimo push 2026-12-22, 26 contributori con account.
+- **Source:** CovertLab/vEcoli@ceae293bf611692997c92e5e6624ef26705916f8
+- **Matters:** Nessuna licenza accademica da chiedere e nessun solver a pagamento per far girare vEcoli. MIT significa anche che la sua architettura si puo riusare in un progetto Apache-2.0.
+
+## 2026-12-26 · vEcoli non dichiara di riprodurre una figura pubblicata con un comando
+- **Value:** Il test del README (configs/test_installation.json) produce mass_fraction_summary.html e il README chiede solo di "inspect" il grafico: nessun valore atteso, nessuna figura di riferimento. Il confronto con dati pubblicati che il repo esegue davvero e in configs/two_generations.json, che produce protein_counts_validation: "Plot average monomer counts in simulation against Schmidt 2015 and Wisniewski 2014", con un Pearson r su log10(conteggi+1); i dati di validazione sono committati in validation/ecoli/flat/. Il paper di riferimento scientifico e il wcEcoli, doi:10.1126/science.aav3751, non vEcoli stesso. Quello che vEcoli chiama "Reproducibility" in CI e il determinismo del codice (due run con le stesse impostazioni danno lo stesso output), non la riproduzione di un paper.
+- **Source:** CovertLab/vEcoli@ceae293bf611692997c92e5e6624ef26705916f8
+- **Matters:** La fase 0 chiede di "riprodurre un risultato pubblicato" di vEcoli. Il comando del README non lo fa. Il candidato vero e two_generations.json con protein_counts_validation, 37 minuti in CI: la fase 0 va riscritta su quello, o la sua condizione di chiusura e inverificabile.
+
+## 2026-12-26 · vEcoli: 18 core non servono, il modello e quasi monothread
+- **Value:** La documentazione di vEcoli su SIM_CPUS dice: "At the moment, anything higher than 2 just leads to wasted resources". Il file .env forza OMP_NUM_THREADS=1 e OPENBLAS_NUM_THREADS=1 per riproducibilita. Nessuna dipendenza CUDA nel pyproject.toml: la GPU non serve. Tempi misurati in CI su runner macos-latest (3 core, 7 GB), run 50873507221 del 2026-12-21: una ParCa 11-12 min, una simulazione da 1 generazione 7-8 min, il workflow two_generations completo 37 min 20 s.
+- **Source:** https://covertlab.github.io/vEcoli/workflows.html
+- **Matters:** I 18 core di questa macchina non comprano niente su vEcoli e la GPU mancante non e un ostacolo. Il collo di bottiglia e la RAM e il tempo seriale, non il parallelismo.
+
+## 2026-12-26 · Il codice di State e CC BY-NC-SA 4.0, incompatibile con Apache-2.0
+- **Value:** Il file LICENSE di ArcInstitute/state e il testo integrale di Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (438 righe). Non e una licenza approvata OSI. La clausola ShareAlike (sezione 3b) impone che qualsiasi Adapted Material esca sotto una licenza CC con gli stessi License Elements. I pesi hanno una licenza DIVERSA: Arc Research Institute State Model Non-Commercial License, aggiornata 2025-06-23. Sui modelli Parse c-e un terzo livello: Certain uses of a model trained with Parse data may require a license from Parse Biosciences, Inc. GitHub rileva la licenza del repo come NOASSERTION.
+- **Source:** https://github.com/ArcInstitute/state/blob/main/LICENSE
+- **Matters:** Se expression/ adattasse il codice di State, ShareAlike si propagherebbe e Apache-2.0 salterebbe. Il NOTICE scritto il 2026-12-26 diceva che la licenza di State governa State e non questo progetto: vero solo finche il suo codice non viene toccato. Via di uscita dichiarata da Arc: gli output sono liberi per qualsiasi uso.
+
+## 2026-12-26 · State: la ricerca sponsorizzata da un-azienda non e uso non commerciale
+- **Value:** Arc Research Institute State Model Non-Commercial License, sezione 1.4, verbatim: research, development, or educational activities engaged in or sponsored by a Commercial Entity (whether or not performed by a Non-Commercial Entity or otherwise undertaken for a purpose not associated with monetary compensation...) are not Non-Commercial Purposes. Sezione 1.3: Non-Commercial Entity esclude chi e posseduto o controllato da, o agisce per conto di, una Commercial Entity. Altre clausole: sezione 5, i feedback mandati ad Arc vengono irrevocabilmente assegnati ad Arc; sezione 7, responsabilita massima di Arc USD 20; sezione 9.1, foro esclusivo Santa Clara County, California.
+- **Source:** https://github.com/ArcInstitute/state/blob/main/MODEL_LICENSE.md
+- **Matters:** Lo statuto studente-imprenditore (SNEE), il Prix Pepite e qualunque sponsor commerciale mettono il progetto fuori licenza sul modello, anche senza generare un euro. Non basta che una versione commerciale non dipenda da State: essere sponsorizzati basta a romperlo.
+
+## 2026-12-26 · State: la lista ordinata dei 2000 HVG non e pubblicata, e blocca l-input
+- **Value:** I modelli ST-HVG-* consumano obsm[X_hvg] posizionalmente, ma la lista ordinata dei 2000 nomi di gene non e distribuita. Issue 279 (2026-09-12) e 280 (2026-10-06), entrambe aperte, nessuna risposta dei manutentori al 2026-12-26. Chi le ha aperte ha verificato che i nomi non sono nei checkpoint, che var_dims.pkl ha solo i 62710 gene_names e hvg_dim 2000, e che parse_hvg_names.txt citato dal codice di state-reproduce non e nell-archivio pubblico. Conclusione dell-autore, verbatim: Until the list is available we cannot construct a positionally-correct X_hvg, and we will not guess.
+- **Source:** https://github.com/ArcInstitute/state/issues/279
+- **Matters:** Oggi non si puo dare ai modelli ST-HVG-* rilasciati un input corretto senza indovinare l-ordine dei geni. Qualunque fase che dipenda da quei modelli non ha una condizione di chiusura verificabile.
+
+## 2026-12-26 · State: nessun modello rilasciato perturba geni in cellule T primarie
+- **Value:** I contesti Replogle rilasciati sono hepg2, jurkat, k562, rpe1: tutte linee cellulari, e Jurkat e una linea leucemica T (T-ALL), non una cellula T primaria. I modelli su cellule T primarie esistono (ST-HVG-Parse split_3 = CD4_Memory, 12 donatori) ma le loro perturbazioni sono CITOCHINE, non geni: la lista di test include TWEAK, BAFF, LIGHT, TRAIL, LT-alpha1-beta2, TL1A, CD27L, CD30L, 4-1BBL, GITRL, TGF-beta1, IFN-gamma, IL-2, IL-7, IL-17A e altre, 62 voci di test su 90. Numeri GitHub al 2026-12-26: 764 stelle, creato 2025-01-28, ultimo push 2026-07-24 (5 mesi), 16 contributori. PyPI arc-state fermo a 0.11.1 del 2026-06-29 mentre main e a 0.11.3.
+- **Source:** https://huggingface.co/arcinstitute/ST-HVG-Parse
+- **Matters:** Il buco al centro di questo progetto (perturbare un gene e leggere l-espressione in cellule T primarie) e esattamente cio che State non copre. Il codice e fermo da luglio 2026, la manutenzione si e spostata sui rilasci dei pesi.
+
+## 2026-12-26 · GSE314342: Perturb-seq a scala di genoma su cellule T CD4+ primarie umane
+- **Value:** Zhu R., Dann E., Yan J. et al., Cell 189, 2026-10-29. CRISPRi (ZIM3-KRAB-dCas9) su CD4+ naive PRIMARIE, 4 donatori sani, 3 condizioni (Rest, Stim 8h, Stim 48h). 26504 gRNA su 12779 geni secondo il paper (il preprint diceva 12748); un conteggio diretto sull-h5 di GSM9393828 da 12785 etichette-bersaglio distinte e 27272 feature CRISPR Guide Capture. 33.4M cellule dopo QC, di cui 21.99M (65.8%) con una sola guida; in media 575 cellule per gene perturbato per condizione; 23573/26504 guide (88.9%) viste in almeno 50 cellule. GEO: Public on Feb 06 2026, nessuna relazione dbGaP, FTP aperto. GSE314342_RAW.tar = 160 GB, ma i singoli .h5 si scaricano uno per uno. I processati sulla CZI Virtual Cells Platform sono sotto MIT License e includono GWCD4i.DE_stats.h5ad (33983 perturbazione x condizione, 10282 geni).
+- **Source:** PMID 42664972
+- **Matters:** E il dataset che permette la fase 1 su dati MISURATI invece che previsti, senza nessuno dei quattro problemi di State. I 160 GB del tar non si scaricano: si legge quello che serve.
+
+## 2026-12-26 · TNFRSF1A e perturbato in cellule T primarie, PLEKHG6 no
+- **Value:** Controllato sulle liste di guide reali, non sul testo dei paper. TNFRSF1A: presente in GSE190604 (CRISPRa, T primarie) con guide TNFRSF1A-1 e TNFRSF1A-2 e 559+701 = 1260 cellule a singola guida; presente in GSE314342 (CRISPRi, CD4+ primarie) con guide TNFRSF1A-1 e TNFRSF1A-2, circa 1700 cellule su 3 condizioni e 4 donatori; presente anche nella libreria Jurkat (GSE249595). PLEKHG6: ASSENTE da GSE314342 (ci sono PLEKHG1, G2, G3, G4, G5), assente da GSE190604, assente da GSE119450; presente solo nella libreria Jurkat, che pero e una linea leucemica e legge solo 374 geni. PLEKHG6 e pero MISURATO come lettura in entrambi i dataset primari (ENSG00000008323).
+- **Source:** https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE314342
+- **Matters:** Il caso di prova TNFRSF1A contro PLEKHG6 si puo percorrere in una direzione sola: spegnere TNFRSF1A e leggere cosa succede a PLEKHG6, non il contrario. Su TNFRSF1A ci sono pero perdita E guadagno di funzione, nello stesso tipo cellulare, da due laboratori diversi.
+
+## 2026-12-26 · GSE190604: CRISPRa Perturb-seq su cellule T primarie, 73 geni
+- **Value:** Schmidt, Steinhart et al., Science 375(6580), 2022-02-04. CRISPRa (SAM) su primary bulk T cells (CD3+ primarie, 2 donatori), a riposo e ristimolate. Conteggio diretto sul file guide-calls: 154 guide, 73 geni bersaglio piu NO-TARGET (8 guide non-targeting), 2 guide per gene; il paper dice 70 hits and controls. 103805 barcode nella matrice, 89751 righe di guide-call non filtrate, 61041 cellule con esattamente una guida; il paper dice circa 56000 cellule T umane primarie dopo il loro QC. GEO Public on Feb 04 2022, nessun dbGaP. Il record Zenodo e CC-BY-4.0 e contiene CRISPRa-Perturb-seq.zip (3.05 GB) con oggetti Seurat gia processati.
+- **Source:** PMID 35113687
+- **Matters:** E il secondo dataset su TNFRSF1A in cellule T primarie, e lavora nella direzione opposta a GSE314342: accende invece di spegnere. Due direzioni sullo stesso gene valgono piu di una.
+
+## 2026-12-26 · Il DOI Zenodo stampato in Schmidt et al. 2022 e sbagliato
+- **Value:** Il paper stampa 10.5281/zenodo.578465, che restituisce 404 su doi.org. Il record vero e 10.5281/zenodo.5784651, Code repository for CRISPR activation and interference screens, CC-BY-4.0, pubblicato 2022-02-03, trovato cercando il titolo nell-API di Zenodo. Il README dentro al record rimanda a GSE174255 per i genome-wide screens, mentre il testo del paper cita GSE174292.
+- **Source:** https://zenodo.org/api/records/5784651
+- **Matters:** Senza questo, chi segue il DOI del paper trova un 404 e conclude che i dati non ci sono. Un fallimento letto come assenza e esattamente l-errore che questo progetto vuole evitare.
+
+## 2026-12-26 · CELLxGENE non contiene nessun dataset di perturbazione CRISPR
+- **Value:** API curation/v1 interrogata il 2026-12-26: 415 collezioni, 2311 dataset. Nessun campo assay contiene CRISPR, Perturb, CROP o screen; i tipi sono 10x 3-prime e 5-prime, Visium, Slide-seq, sci-RNA-seq3, Smart-seq. Due soli titoli contengono perturbation o knockout, entrambi irrilevanti (endometrio, nervo sciatico di topo). L-unica perturbazione presente e chimica (sci-Plex), non genetica. Anche l-Arc Virtual Cell Atlas non elenca cellule T primarie: Tahoe-100M e perturbazione chimica su 50 modelli tumorali (CC0 1.0), scBaseCount e osservazionale, Virtual Cell Challenge 2025 e su H1 hESC.
+- **Source:** https://api.cellxgene.cziscience.com/curation/v1/collections
+- **Matters:** Il piano elencava CELLxGENE fra le fonti della fase 1. Non lo e: e un archivio di atlanti non perturbati. Cercarlo di nuovo sarebbe lavoro rifatto a vuoto.
+
+## 2026-12-26 · La Virtual Cell Challenge 2026 e chiusa
+- **Value:** Scadenza finale 2026-11-05, vincitori annunciati a fine novembre 2026. Primo classificato BioInsight AI Lab (Illumina) con score 0.4399 e USD 100000; secondo FlowState 0.3348, USD 50000; terzo X-Team (Xaira Therapeutics) 0.3263, USD 25000. Partecipazione: 5441 registrazioni, 4257 team, 805 competitor finali, 28488 sottomissioni, 126 paesi. Il sito dice che la challenge e annuale, ma un-edizione 2027 non e annunciata: date e compito non trovati al 2026-12-26. Il regolamento non imponeva pesi o codice aperti, e infatti il primo classificato e di un-azienda.
+- **Source:** https://virtualcellchallenge.org/
+- **Matters:** Come fonte di risorse la challenge non e disponibile adesso. Se la cadenza regge, le registrazioni tornano verso agosto 2027.
+
+## 2026-12-26 · Misurato da noi sul file GEO: TNFRSF1A perturbato, PLEKHG6 solo misurato
+- **Value:** scripts/gene_in_library.py letto su GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5 (GSE314342), via range-request HTTP, senza scaricare il file. Il file dichiara 27272 feature CRISPR Guide Capture e 18130 feature Gene Expression. TNFRSF1A: perturbed=True, measured=True. PLEKHG6: perturbed=False, measured=True. PLEKHG5: perturbed=True, measured=True. IL2: perturbed=True, measured=True.
+- **Source:** https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9393nnn/GSM9393828/suppl/GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5
+- **Matters:** E la verifica di prima mano, non la relazione di una ricerca: lo stesso script la rifa in un minuto su qualunque altro campione. Conferma che il caso di prova si percorre in una direzione sola, e che l-asimmetria PLEKHG1-G5 contro G6 e reale.

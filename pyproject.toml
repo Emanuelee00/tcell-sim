@@ -8,9 +8,14 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Emanuele Ielmini" }]
 
-# Phase 0 builds no simulator code, so the package has no runtime dependency yet.
 # A dependency enters here when a phase needs it, never in advance.
-dependencies = []
+# h5py is the reference HDF5 library, and fsspec is the standard filesystem abstraction: together they read
+# the feature list of a 600 MB 10x .h5 on GEO over HTTP range requests, pulling a few MB instead of the file.
+# Writing that by hand would mean reimplementing HDF5's chunk layout.
+dependencies = [
+    "fsspec[http]>=2026.9.0",
+    "h5py>=3.16.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]

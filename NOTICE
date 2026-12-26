@@ -11,14 +11,25 @@ Covert Lab): one module per biological process, configuration in files, results 
 Parquet. Only the architecture is reused. No parameter of a bacterial model is used
 here, because bacterial parameters do not hold for human cells.
 
-Optional backends with their own licence
-----------------------------------------
-State (https://github.com/ArcInstitute/state, Arc Institute) is an OPTIONAL backend of
-the expression module. It is installed separately by the user and its weights are never
-redistributed with this project. State carries its own licence, which restricts
-commercial use; that licence governs State, not this project. The expression module
-always ships a baseline implementation that does not depend on State, so that no part of
-this project requires a non-commercial dependency in order to run.
+State: not used, and why
+------------------------
+State (https://github.com/ArcInstitute/state, Arc Institute) was the intended backend of
+the expression module. It is NOT used, and no code of this project derives from it. Read
+on 2026-12-26, its terms are:
+
+  - Its CODE is under CC BY-NC-SA 4.0, which is not an OSI-approved open source licence.
+    Its ShareAlike clause requires any "Adapted Material" to carry a CC licence with the
+    same elements, so adapting State's code would make Apache-2.0 impossible here.
+  - Its WEIGHTS are under a separate Arc Research Institute State Model Non-Commercial
+    License, whose section 1.4 excludes research "sponsored by a Commercial Entity" from
+    non-commercial use.
+  - Models trained on Parse data may additionally require a licence from Parse
+    Biosciences, Inc.
+
+Should State ever be used here, it will be through its OUTPUTS only, which Arc's
+acceptable use policy leaves free for any purpose, never by adapting its code and never
+by redistributing its weights. The reasons are recorded in docs/findings.md with their
+sources.
 
 Models and datasets obtained from third parties (SBML models, single-cell datasets)
 carry their own licences and are recorded, with their terms, in docs/dati.md.

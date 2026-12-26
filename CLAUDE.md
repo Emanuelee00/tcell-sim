@@ -21,9 +21,9 @@ Checks before every commit: `make check`. `make` alone lists the commands.
 src/tcell_sim/
   core/           the contract between modules: what they exchange, and the provenance
                   label (simulated | learned | measured) every value carries   [phase 5]
-  expression/     the learned module: gene perturbed in, expression change out.
-                  Two backends behind one interface: a baseline that is ours, and
-                  State as an optional, separately installed one                [phase 1]
+  expression/     gene perturbed in, expression change out. First from MEASURED data
+                  (GSE314342 CRISPRi and GSE190604 CRISPRa, both on primary human T
+                  cells); a learned model only for the cases the data do not cover  [phase 1]
   signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
   metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
   results/        writing and reading results as Parquet                         [phase 1]
@@ -121,9 +121,16 @@ Python module, a Rust `mod`, a JS module), and "public" as what it lets others c
 11. **A dataset is used only once its licence is read and recorded** in `docs/dati.md`, with its size and link,
     and with what was not verified marked as not verified. **Never download a large file without first telling
     the user its name, source and size, and getting permission.**
-12. **State's weights are never redistributed**, and no part of this project may require State in order to run:
-    State restricts commercial use, and a non-commercial dependency on the critical path would make the whole
-    project non-commercial whatever `LICENSE` says.
+12. **A measurement beats a prediction, always.** When a public dataset already answers the question, the answer
+    is read from the data, and a learned model is built only for what the data do not cover. This is why phase 1
+    starts from GSE314342 and GSE190604 and not from a model.
+13. **State's code is never adapted and its weights are never redistributed.** Its code is CC BY-NC-SA 4.0, whose
+    ShareAlike clause would make Apache-2.0 impossible here; its weights carry a licence whose section 1.4
+    excludes research sponsored by a commercial entity. Only its outputs are free, and only those may ever be
+    used. `NOTICE` records this; `docs/findings.md` records the sources.
+14. **Perturbation data say what a gene does, not which gene a variant regulates.** The second question belongs
+    to eQTL and fine-mapping. Never let a report blur the two: the evidence this project adds is real but weaker,
+    and a neurologist will notice the difference before anyone else does.
 
 ## Tools
 

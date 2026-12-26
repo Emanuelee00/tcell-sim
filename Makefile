@@ -23,4 +23,4 @@ findings:  # every entry of the notebook is whole and its source resolves
 	python3 scripts/findings.py check
 
 test:  # the project's own tests
-	@echo "no tests yet: phase 0 ends with a test that the environments work (TECH_DEBT.md)"
+	uv run pytest -q

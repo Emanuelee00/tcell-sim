@@ -5,8 +5,8 @@ appresa dai dati, e una vista 3D guidata dai risultati. Serve a decidere **quale
 della sclerosi multipla** — il primo caso di prova è TNFRSF1A contro PLEKHG6, sulla variante rs1800693.
 
 **Stato oggi, 26 dicembre 2026: fase 0 di 6.** Non simula ancora niente. Il repository contiene le regole del
-progetto, i controlli automatici e la struttura; il primo modulo arriva quando la fase 0 è chiusa, cioè quando
-gli ambienti di State e di vEcoli girano e ognuno dei due riproduce un risultato pubblicato.
+progetto, i controlli automatici, la struttura e i dataset verificati; il primo modulo arriva quando la fase 0 è
+chiusa, cioè quando l'ambiente di vEcoli gira e riproduce un risultato pubblicato.
 
 ## Cosa non è
 
@@ -15,6 +15,10 @@ gli ambienti di State e di vEcoli girano e ognuno dei due riproduce un risultato
 - **Non sostituisce il laboratorio né i trial clinici.** Produce ipotesi da verificare.
 - **Non vale fuori dal tipo di cellula e dalle condizioni in cui è stato calibrato.**
 - Non prevede effetti su organi o sull'organismo, né sicurezza o efficacia di un farmaco su persone.
+- **Non dice attraverso quale gene agisce una variante.** Questo va detto chiaro, perché è la confusione più
+  facile da fare: i dati di perturbazione rispondono a «che cosa fa questo gene in una cellula T», non a «quale
+  gene la variante regola». La seconda domanda è di eQTL e fine-mapping. L'evidenza che questo progetto aggiunge
+  è reale ma diversa, e più debole: *questo gene fa qualcosa in una cellula T, sì o no*.
 
 ## Le regole, in breve
 
@@ -32,8 +36,8 @@ Le regole per intero, e la mappa delle cartelle, stanno in [`CLAUDE.md`](CLAUDE.
 
 | Fase | Cosa si costruisce | Verifica per chiudere |
 |---|---|---|
-| **0. Fondamenta** | Ambienti per State e vEcoli, repository con le regole | Riprodurre un risultato pubblicato di ciascuno |
-| 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita | Perturbazioni tenute fuori dall'addestramento, contro un metodo semplice |
+| **0. Fondamenta** | Ambiente per vEcoli, repository con le regole, dataset verificati | Riprodurre un risultato pubblicato di vEcoli |
+| 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | Il verdetto su TNFRSF1A regge il confronto con entrambi i dataset, CRISPRi e CRISPRa |
 | 2. Via di segnale | Via TNF, meccanicistica, con parametri tarati | Riproduce risposte nel tempo note dalla letteratura |
 | 3. Metabolismo | Modello metabolico adattato alla cellula T | Consumi e produzioni coerenti con valori misurati |
 | 4. Vista 3D | Visualizzatore web che legge i risultati | Ogni colore o posizione deriva da una colonna dei risultati |
@@ -46,10 +50,23 @@ L'**architettura a moduli** è modellata su [vEcoli](https://github.com/CovertLa
 per processo biologico, configurazione in file, risultati in Parquet. Di vEcoli si riusa **solo l'architettura, mai
 i parametri**: i parametri di un batterio non valgono per una cellula umana.
 
-Il modulo dell'espressione genica può usare [State](https://github.com/ArcInstitute/state) dell'Arc Institute come
-**backend opzionale**, installato a parte, i cui pesi non vengono mai ridistribuiti qui. State ha una licenza
-propria che limita l'uso commerciale, e quella licenza governa State, non questo progetto: per questo il modulo
-dell'espressione porta sempre con sé anche un'implementazione di riferimento che non dipende da State.
+**[State](https://github.com/ArcInstitute/state) dell'Arc Institute doveva essere il motore della fase 1, e non lo
+è.** Le verifiche del 26 dicembre 2026 hanno trovato quattro ostacoli, ognuno sufficiente da solo: il suo **codice è
+CC BY-NC-SA 4.0**, non una licenza open source, e la clausola ShareAlike renderebbe impossibile Apache-2.0 qui; la
+licenza dei **pesi** esclude dall'uso non commerciale la ricerca «sponsored by a Commercial Entity»; la **lista
+ordinata dei 2000 geni** che i suoi modelli consumano posizionalmente non è pubblicata ([issue
+279](https://github.com/ArcInstitute/state/issues/279) e 280, aperte, senza risposta); e **nessun modello
+rilasciato perturba geni in cellule T primarie** — quelli genetici girano su linee cellulari, Jurkat inclusa, che è
+leucemica.
+
+Al suo posto ci sono **dati misurati**: [GSE314342](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE314342)
+(CRISPRi, 12.779 geni spenti in cellule T CD4+ primarie, 4 donatori) e
+[GSE190604](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE190604) (CRISPRa, 73 geni accesi in T primarie).
+**Entrambi contengono TNFRSF1A**, in direzioni opposte. Un dato misurato batte una previsione, sempre: è la
+regola 3 di questo progetto. Il dettaglio, con licenze e dimensioni, è in [`docs/dati.md`](docs/dati.md).
+
+Il modulo appreso non sparisce: cambia mestiere. Smette di prevedere quello che i dati già dicono e serve solo per
+i casi che i dati **non** coprono — come PLEKHG6, che in nessun dataset su T primarie è perturbabile.
 
 ## Licenza
 
