@@ -102,3 +102,18 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** curl -fsSL https://get.nextflow.io restituisce uno script di 506 righe (Apache-2.0) che E il comando nextflow: scarica il jar in NXF_HOME alla prima esecuzione e poi si esegue. Non scrive nessun binario separato, quindi "installarlo" significa copiare quello script sul PATH. Fatto in ~/.local/bin/nextflow. Con NXF_VER=25.10.4 (il valore che il file .env di vEcoli pinna) risponde: version 25.10.4 build 11173, created 10-02-2026. Lo script accetta Java da 17 a 26; su questa macchina c-e il 17.
 - **Source:** https://get.nextflow.io
 - **Matters:** Cercare un binario installato dopo averlo lanciato non lo trova, e fa credere che l-installazione sia fallita quando invece aveva gia funzionato.
+
+## 2026-12-27 · Recon3D non dichiara una licenza, e VMH contiene dati ShareAlike
+- **Value:** Le pagine vmh.life (home, /general/About, /reconstructionDownload), lette il 2026-12-27, non dichiarano nessuna licenza per la ricostruzione metabolica. La home riporta solo "Disclaimer: For research purposes only", che e una limitazione d-uso e non una licenza. La pagina About dichiara invece le licenze dei dati di terzi incorporati, fra cui: "DrugCentral data are licensed under CC BY-SA 4.0, which requires attribution and share-alike". La stessa pagina dice che il modello umano attuale e "ReconX, the continuously curated successor of Recon3D", quindi il file scaricabile oggi potrebbe non essere il Recon3D del paper Brunk et al. 2018 (doi:10.1038/nbt.4072).
+- **Source:** https://www.vmh.life/general/About
+- **Matters:** E la trappola di State una seconda volta: ShareAlike piu uso non commerciale scoperti dopo aver costruito il piano. Recon3D esce dalla fase 3, sostituito da Human-GEM, che dichiara CC BY 4.0.
+
+## 2026-12-27 · Reactome: dati CC0 e software Apache-2.0, ma la pagina non si legge con curl
+- **Value:** reactome.org/license dice, parola per parola: "All data in the Reactome database and files derived from that data are licensed under the Creative Commons Public Domain Dedication (CC0). User may copy, modify, and distribute these data, even for commercial purposes, without asking for permission." E per il codice: "all Reactome software is licensed under the Apache License 2.0", con due eccezioni dichiarate, le dipendenze copyleft GPL-3 e FoamTree di Carrot Search. La pagina e un-applicazione Angular: curl restituisce 34 KB di involucro senza il testo, e va letta con un browser headless. Release 99 del 2026-12-14, dal loro Content Service.
+- **Source:** https://reactome.org/license
+- **Matters:** E la risorsa piu aperta delle quattro valutate e nessuno lo sapeva. Vale anche il metodo: una pagina resa in JavaScript che torna vuota non significa licenza assente.
+
+## 2026-12-27 · Human-GEM: CC BY 4.0, versione 2.2.0, mantenuto
+- **Value:** LICENSE.md di SysBioChalmers/Human-GEM dice "Creative Commons Attribution 4.0 International". L-API di GitHub conferma: spdx_id CC-BY-4.0, archived false, 182 stelle, ultimo push 2026-12-20. version.txt dice 2.2.0. Nessuna clausola ShareAlike e nessun divieto di uso commerciale: l-unico obbligo e l-attribuzione, e il modello si puo ridistribuire dentro un altro repository. Distribuito come .xml (SBML L3V1 FBC v2), .mat, .yml, .xlsx e .txt.
+- **Source:** https://github.com/SysBioChalmers/Human-GEM
+- **Matters:** Sostituisce Recon3D nella fase 3. Le 182 stelle sono sotto la soglia che usiamo per gli strumenti, ma quella soglia non vale per un modello scientifico curato con oltre 3.000 commit.

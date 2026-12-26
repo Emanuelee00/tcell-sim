@@ -69,9 +69,14 @@ Scritto qui perché cercarlo di nuovo sarebbe lavoro rifatto a vuoto.
 
 ## Fase 2 — via di segnale, e fase 3 — metabolismo
 
-**Niente verificato.** I nomi (BioModels, Reactome, Recon3D, Human1) vengono dalla letteratura e dal piano
-iniziale; licenza, versione e aggiornamento di ciascuno sono **da controllare prima dell'uso**, e finché non lo
-sono questa sezione resta vuota apposta.
+I quattro nomi del piano iniziale (BioModels, Reactome, Recon3D, Human1) **sono stati controllati**: licenza,
+versione e stato di manutenzione sono più in basso, in [«Le fasi 2 e 3: le licenze controllate
+ora»](#le-fasi-2-e-3-le-licenze-controllate-ora-non-quando-serviranno). Tre su quattro si possono usare; uno,
+Recon3D, è bloccato, e questo si sa **prima** di averci costruito sopra un piano, non dopo.
+
+Che cosa resta **non verificato** di questi quattro: la dimensione dei file, se contengono una rete del TNF
+adatta a una cellula T, e se la ricostruzione metabolica di Human-GEM si può specializzare su un tipo cellulare
+immunitario. Sono domande della fase 2 e della fase 3, e si rispondono lì.
 
 ## Una trappola di conteggio, da non ripetere
 
@@ -84,3 +89,72 @@ completa, non le cellule**. Sommandoli verrebbe fuori «101 milioni di cellule»
 La lista delle feature di un `.h5` 10x da 600 MB su GEO si legge **senza scaricarlo**, con `h5py` sopra
 `fsspec.filesystem("https")`: HDF5 fa range-request e tira giù solo i chunk che servono, pochi MB. Per la regola 8
 questa verifica è uno script del repo con un test, non un trucco usa-e-getta.
+
+## Le fasi 2 e 3: le licenze controllate ora, non quando serviranno
+
+State ci è costato una fase intera perché la licenza è stata letta **dopo** aver costruito il piano su di essa.
+I modelli che servirebbero alle fasi 2 (segnalazione) e 3 (metabolismo) sono quattro, e tre su quattro sono già
+nel piano come se fossero disponibili. Letti il 27 dicembre 2026, sulle pagine ufficiali.
+
+| Risorsa | Licenza letta sulla pagina | Usabile in un progetto Apache-2.0? |
+|---|---|---|
+| **Reactome** | dati **CC0**, software **Apache-2.0**, illustrazioni CC BY 4.0 | ✅ **sì, senza condizioni** sui dati |
+| **BioModels** | **CC0 1.0** | ✅ **sì, senza condizioni** |
+| **Human-GEM** | **CC BY 4.0** | ✅ **sì, con attribuzione** |
+| **Recon3D / ReconX (VMH)** | **nessuna licenza dichiarata** | ⛔️ **no: bloccato** |
+
+### Reactome — il più aperto dei quattro, e l'avevamo dato per scontato
+
+Dalla sua pagina `reactome.org/license`, resa in JavaScript (curl restituisce una pagina vuota, va letta con un
+browser headless):
+
+> «**Data**: All data in the Reactome database and files derived from that data are licensed under the Creative
+> Commons Public Domain Dedication (**CC0**). User may copy, modify, and distribute these data, **even for
+> commercial purposes**, without asking for permission. Attribution is encouraged but not required.»
+
+E il software: «all Reactome software is licensed under the **Apache License 2.0**», con due eccezioni dichiarate
+— le dipendenze con licenze copyleft (GPL-3), e **FoamTree**, software di Carrot Search sotto licenza speciale,
+che però serve solo alla vista ReacFoam e non ai dati. Release **99**, del 2026-12-14, letta dal loro
+Content Service.
+
+### BioModels — CC0, e lo dice esplicitamente per l'uso commerciale
+
+> «provided under the terms of the Creative Commons **CC0** Public Domain Dedication license. This means you are
+> entitled to use the encoded models in absolutely any manner you deem suitable, verbatim, or with modification,
+> alone or embedded in a larger context, redistribute them (**commercially or not**)»
+
+**Non verificato**: la pagina copre il dataset nel suo insieme. I modelli autogenerati (Path2Models) e le note dei
+singoli modelli non sono stati controllati uno per uno.
+
+### Human-GEM — CC BY 4.0, vivo
+
+`LICENSE.md` nel repository dice «Creative Commons **Attribution 4.0 International**». GitHub concorda:
+`CC-BY-4.0`, non archiviato, **182 stelle**, ultimo push **2026-12-20** — una settimana fa. Versione **2.2.0**.
+Nessuna clausola ShareAlike, nessun divieto commerciale: l'unico obbligo è l'attribuzione, e il modello si può
+ridistribuire dentro questo repository.
+
+182 stelle sono sotto la soglia che usiamo per gli strumenti. **Per un modello scientifico quella soglia non
+vale**: è una ricostruzione metabolica a scala genomica del gruppo di Chalmers con oltre 3.000 commit, non un
+plugin. Il criterio giusto qui è se è curata, citata e aggiornata, e lo è.
+
+### Recon3D — bloccato, e per la stessa ragione di State
+
+**Le pagine di VMH non dichiarano nessuna licenza per la ricostruzione.** La home porta solo
+«Disclaimer: For research purposes only», che è una **limitazione d'uso, non una licenza**: non dice cosa è
+permesso, dice cosa non lo è.
+
+Peggio: la pagina About elenca le licenze dei dati di terzi che VMH incorpora, e fra queste c'è
+
+> «DrugCentral data are licensed under **CC BY-SA 4.0**, which requires attribution **and share-alike**.»
+
+**ShareAlike di nuovo** — la clausola esatta che ha reso State inutilizzabile. Non è detto che quei dati siano
+dentro la ricostruzione metabolica; è detto che sono dentro VMH, e nessuno ha scritto dove finisce l'uno e
+comincia l'altro.
+
+C'è anche un secondo fatto: la pagina About dice che il modello umano attuale è «**ReconX**, the continuously
+curated successor of Recon3D». Il file che si scarica oggi **potrebbe non essere Recon3D**, il modello del paper
+che il piano cita (Brunk et al., Nature Biotechnology 36:272–281, 2018).
+
+**Decisione: Recon3D esce dal piano della fase 3 e al suo posto c'è Human-GEM**, che fa la stessa cosa con una
+licenza dichiarata. Una licenza non trovata è un blocco, non un permesso. Se un giorno Recon3D servisse davvero,
+si scrive agli autori e si chiede per iscritto: è una domanda, non una ricerca.
