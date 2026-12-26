@@ -31,12 +31,17 @@ models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
 scripts/          the deterministic work of rule 8, and the repository's own checks:
+                  gene_in_library.py   is a gene perturbed, or only measured, in a 10x .h5
+                                       on GEO, read over range requests, never downloaded
+                  check_environments.py  what this machine can run now (`make env`)
                   structure_check.py (`make structure`), rules_check.py (`make rules`),
                   findings.py, which writes and checks the notebook (`make findings`)
-studies/          one folder per reproduction: its protocol, its code, its results together
-tests/            mirrors src/tcell_sim/
+studies/          one folder per reproduction: its protocol, its code, its results together.
+                  vecoli-reproduction/ is the one that closes phase 0
+tests/            mirrors src/tcell_sim/ and scripts/
 docs/             prose only, in Italian: findings.md (what has been established, with its
-                  source), dati.md (every dataset with its licence, size and link)
+                  source), dati.md (every dataset with its licence, size and link),
+                  vecoli-note.md (what vEcoli's architecture is, and what to take from it)
 data/             datasets downloaded and run results (not committed)
 ```
 
