@@ -105,6 +105,41 @@ def effect(gene: str, condition: str, url: str = DE_STATS_URL, fdr: float = FDR)
     return [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
 
 
+def at_rows(rows: dict[str, int], url: str = DE_STATS_URL, fdr: float = FDR) -> dict[str, list[Effect]]:
+    """Read several perturbations' rows in one pass over the file.
+
+    `effect` opens the file, decodes the 33,983 perturbation labels in `.obs` to find one row, and
+    closes it again: about four minutes, almost all of it the decoding. Asking for twenty genes that
+    way costs eighty. This asks for the rows by index instead, with `perturbations` paying the
+    decoding once.
+
+    Args:
+        rows: A label of the caller's choosing mapped to the row index to read, as `perturbations`
+            gives it.
+        url: The .h5ad file, local path or https URL.
+        fdr: Keep only genes at or below this adjusted p-value. Above 1 keeps every gene that has a
+            usable estimate.
+
+    Returns:
+        Each label mapped to that row's effects, strongest absolute fold change first.
+
+    Raises:
+        OSError: If the file cannot be opened or read.
+    """
+    found: dict[str, list[Effect]] = {}
+    with _open(url) as f:
+        measured = _category(f["var"]["gene_name"])
+        log_fc_layer = f["layers"]["log_fc"]
+        adj_p_layer = f["layers"]["adj_p_value"]
+        for label, row in rows.items():
+            log_fc = log_fc_layer[row, :]
+            adj_p = adj_p_layer[row, :]
+            keep = np.where((adj_p <= fdr) & np.isfinite(log_fc))[0]
+            keep = keep[np.argsort(-np.abs(log_fc[keep]))]
+            found[label] = [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
+    return found
+
+
 def _open(url: str):
     """Open a .h5ad over https with range requests, or from disk when it is a path."""
     if url.startswith(("http://", "https://")):

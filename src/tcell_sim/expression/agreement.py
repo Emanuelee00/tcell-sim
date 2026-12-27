@@ -116,3 +116,60 @@ def _coin(opposite: int, total: int) -> float:
     if total == 0:
         return float("nan")
     return float(binomtest(opposite, total, 0.5, alternative="greater").pvalue)
+
+
+@dataclass(frozen=True)
+class Placing:
+    """Where one gene's agreement sits among the agreements of every other gene tested the same way.
+
+    Rule 10 again, and for the same reason it applied to the responder count: "the two directions are
+    anti-correlated at -0.31" is a number only once you know what a gene picked at random gives. If
+    most genes in the same two experiments come out around -0.3, the finding is about the experiments
+    and not about this gene.
+
+    Attributes:
+        gene: The gene being placed.
+        condition: The CRISPRi condition the placing was computed in.
+        pearson: That gene's correlation.
+        percentile: What share of the others this gene is more negative than, as a percentage.
+        sample_size: How many other genes it was placed against.
+        sample_median: Their median correlation.
+    """
+
+    gene: str
+    condition: str
+    pearson: float
+    percentile: float
+    sample_size: int
+    sample_median: float
+
+
+def placing(gene: str, condition: str, found: dict[str, Agreement]) -> Placing:
+    """Place one gene's correlation among the others measured in the same two experiments.
+
+    Args:
+        gene: The gene to place.
+        condition: For the record; `found` is expected to be one condition's results.
+        found: Every gene's `Agreement`, including `gene`'s.
+
+    Returns:
+        Where that gene sits. More negative is stronger agreement, so the percentile counts the
+        others this gene is *below*.
+
+    Raises:
+        KeyError: If `gene` is not in `found`.
+        ValueError: If there is no other gene to place it against.
+    """
+    mine = found[gene].pearson
+    others = [one.pearson for name, one in found.items() if name != gene]
+    if not others:
+        raise ValueError(f"nothing to place {gene} against")
+    below = sum(1 for value in others if mine < value)
+    return Placing(
+        gene=gene,
+        condition=condition,
+        pearson=mine,
+        percentile=100.0 * below / len(others),
+        sample_size=len(others),
+        sample_median=float(np.median(others)),
+    )

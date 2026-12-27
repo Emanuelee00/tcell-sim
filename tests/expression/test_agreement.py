@@ -116,3 +116,56 @@ def test_what_was_compared_is_carried_with_the_numbers() -> None:
     found = compare("TNFRSF1A", "Stim48hr", knockdown, activation)
     assert found.gene == "TNFRSF1A"
     assert found.condition == "Stim48hr"
+
+
+# --- rule 10: placing one gene's agreement among the others --------------------------------------
+
+
+def _stub(gene: str, pearson: float):
+    from tcell_sim.expression.agreement import Agreement
+
+    return Agreement(
+        gene=gene,
+        condition="Rest",
+        shared=3104,
+        pearson=pearson,
+        spearman=pearson,
+        called_knockdown=0,
+        called_activation=0,
+        called_both=0,
+        opposite=0,
+        opposite_p=float("nan"),
+    )
+
+
+def test_placing_counts_the_genes_this_one_is_more_negative_than() -> None:
+    from tcell_sim.expression.agreement import placing
+
+    found = {"A": _stub("A", -0.5), "B": _stub("B", 0.0), "C": _stub("C", 0.1), "D": _stub("D", 0.2)}
+    place = placing("A", "Rest", found)
+    assert place.percentile == 100.0
+    assert place.sample_size == 3
+    assert place.sample_median == pytest.approx(0.1)
+
+
+def test_a_gene_in_the_middle_is_not_at_the_edge() -> None:
+    from tcell_sim.expression.agreement import placing
+
+    found = {name: _stub(name, value) for name, value in zip("ABCDE", [-0.4, -0.2, 0.0, 0.2, 0.4])}
+    place = placing("C", "Rest", found)
+    assert place.percentile == pytest.approx(50.0)
+    assert place.pearson == pytest.approx(0.0)
+
+
+def test_placing_refuses_a_gene_it_has_no_others_to_compare_with() -> None:
+    from tcell_sim.expression.agreement import placing
+
+    with pytest.raises(ValueError, match="nothing to place"):
+        placing("A", "Rest", {"A": _stub("A", -0.5)})
+
+
+def test_placing_refuses_a_gene_it_was_not_given() -> None:
+    from tcell_sim.expression.agreement import placing
+
+    with pytest.raises(KeyError):
+        placing("Z", "Rest", {"A": _stub("A", -0.5), "B": _stub("B", 0.1)})

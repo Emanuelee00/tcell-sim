@@ -25,7 +25,15 @@ eQTL and fine-mapping (CLAUDE.md rule 15). It says what a gene does once somethi
 from tcell_sim.expression.activation import Activation, activated, activation, fetch, readouts
 from tcell_sim.expression.archive import Member, download, locate
 from tcell_sim.expression.baseline import Standing, standing
-from tcell_sim.expression.measured import DE_STATS_URL, FDR, Effect, effect, perturbations, responders
+from tcell_sim.expression.measured import (
+    DE_STATS_URL,
+    FDR,
+    Effect,
+    at_rows,
+    effect,
+    perturbations,
+    responders,
+)
 from tcell_sim.expression.recomputed import Marker, markers
 
 __all__ = [
@@ -38,6 +46,7 @@ __all__ = [
     "Standing",
     "activated",
     "activation",
+    "at_rows",
     "download",
     "effect",
     "fetch",
