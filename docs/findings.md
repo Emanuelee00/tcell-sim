@@ -182,3 +182,8 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** TNFRSF1A spento, condizione Rest: 47 geni rispondono al 10% FDR. Contro 200 altre perturbazioni estratte a caso nella stessa condizione (seed 0): mediana 2,0 geni, percentile 93,0, cioe' 23,5 volte la mediana. Letto dal file remoto GWCD4i.DE_stats.h5ad, 201 righe da 82 KB, ~19 minuti.
 - **Source:** data/phase1/baseline.log
 - **Matters:** E' il confronto con il baseline semplice che la regola 10 richiede, e TNFRSF1A lo supera: la sua perturbazione non e' una perturbazione qualunque. Senza questo numero, '47 geni' non significava niente.
+
+## 2026-12-27 · Sulle citochine i due dataset non si accordano, in nessuna condizione
+- **Value:** 87 delle 173 letture del CRISPRa sono misurate anche nel CRISPRi. Correlazione di Pearson fra i log2FC: Rest -0,1384 (40/87 stessa direzione, 46%), Stim8hr +0,1668 (47/87, 54%), Stim48hr -0,1362 (36/87, 41%). Nessuna delle 12 citochine significative nel CRISPRa ha FDR < 1 nel CRISPRi in condizione stimolata.
+- **Source:** data/crispra/DE_NT-vs-sgRNA_cytokine-genes_re-stim.txt
+- **Matters:** Chiude la strada economica: il confronto a due direzioni su TNFRSF1A NON si puo' fare sulle citochine. Non e' una contraddizione fra i due esperimenti, e' assenza di potenza statistica: le citochine sono poco espresse e il CRISPRi non le chiama. Restano solo scaricare 1,3 GB o cambiare il criterio.

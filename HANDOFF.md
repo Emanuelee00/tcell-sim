@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **04:00**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **04:25**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -22,7 +22,7 @@ invece di 160 GB.
 
 ## Che cosa sta girando adesso
 
-**Il baseline su TNFRSF1A**, secondo tentativo, avviato alle 03:34:
+**Niente sta girando.** Il baseline su TNFRSF1A, secondo tentativo, è finito:
 
 ```bash
 cd ~/projects/tcell-sim
@@ -30,8 +30,8 @@ uv run python scripts/data/perturbation_effect.py --gene TNFRSF1A --condition Re
     --baseline --sample 200 --seed 0 --progress data/phase1/tnfrsf1a_rest_baseline.csv
 ```
 
-- Avanzamento: `data/phase1/tnfrsf1a_rest_baseline.csv.progress` (una riga per perturbazione letta).
-  Alle 04:00 era a **71 righe su 201**.
+- **Finito alle 03:53**, e i file parziali si sono cancellati da soli. Risultato: **47 geni contro una
+  mediana di 2**, percentile 93,0 su 200 perturbazioni, 23,5× la mediana. La regola 10 è soddisfatta.
 - **Il primo tentativo è fallito** alle 03:28 con `fsspec.exceptions.FSTimeoutError` dopo ~15 minuti,
   e ha perso tutto: i conteggi stavano in memoria. Ora ogni riga è scritta e chiusa prima di chiedere
   la successiva (`src/tcell_sim/resuming.py`), quindi un secondo timeout costa una riga, non quindici minuti.
@@ -47,35 +47,41 @@ questo progetto. **Non toccata.** Se non serve a nessuno, consuma.
 ## ⛔ La decisione che blocca la fase 1
 
 Il README dice che la fase 1 si chiude quando *«il verdetto su TNFRSF1A regge il confronto con entrambi i
-dataset, CRISPRi e CRISPRa»*. **Quel confronto, sulle tabelle già calcolate, non si può fare:**
+dataset, CRISPRi e CRISPRa»*. **Quel confronto non si può fare con i dati già calcolati, e ora è misurato.**
+
+Primo ostacolo — i geni significativi non si toccano:
 
 | | |
 |---|---|
-| CRISPRi (GSE314342), TNFRSF1A spento | **47 geni** significativi al 10% FDR: recettori e componenti NF-κB |
+| CRISPRi (GSE314342), TNFRSF1A spento | **47 geni** al 10% FDR: recettori e componenti NF-κB |
 | CRISPRa (GSE190604), TNFRSF1A attivato | **173 letture**, tutte e sole le citochine di GO:0005125 |
-| Geni in comune | **zero** |
+| Geni in comune fra i significativi | **zero** |
 
-Le tre strade, e quella che consiglio:
+Secondo ostacolo — allargando a tutte le letture misurate da entrambi, **non c'è accordo**:
 
-1. **Confrontare sulle letture che il CRISPRa misura davvero.** 15 dei 16 geni citochinici più forti del
-   CRISPRa *sono* misurati anche nel CRISPRi, solo non significativi. Le direzioni per ora tornano: IFNG
-   −0,611 spento contro +1,148 attivato, CD70 −0,672 contro +0,352, GZMB −0,829 contro +0,607.
-   **Il problema**: molti log2FC del CRISPRi hanno `FDR = nan` (IFNG compreso), cioè DESeq2 non ha prodotto
-   una stima utilizzabile. Trattarli come stime è esattamente ciò che la regola di onestà vieta. Dei 6 con un
-   FDR vero, 4 su 6 vanno in direzione opposta: non basta a concludere niente.
-   **E un errore mio da correggere prima di qualunque conclusione**: ho confrontato il CRISPRi *a riposo* con
-   il CRISPRa *ristimolato*. Non è un confronto alla pari. Il file CRISPRi ha `Stim8hr` e `Stim48hr`: vanno
-   interrogati quelli. Costa due interrogazioni.
-2. **Calcolare la DE su tutto il trascrittoma dal CRISPRa.** Gli oggetti Seurat sono dentro lo stesso zip:
-   `HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat` **1,29 GB compressi**, `..._Re-stimulated.h5Seurat` **1,30 GB**.
-   Sono HDF5, quindi in teoria leggibili a richieste range — ma sono membri *deflated* dello zip, e un membro
-   compresso non si legge a pezzi: andrebbe scaricato intero. **Serve il tuo permesso (regola 12).**
-3. **Cambiare il criterio di chiusura della fase 1** nel README, dicendo che il confronto a due dataset si fa
-   sulle citochine e non sul trascrittoma, e perché.
+| Condizione del CRISPRi | n | Pearson dei log2FC | Stessa direzione |
+|---|---|---|---|
+| Rest | 87 | **−0,1384** | 40/87 (46%) |
+| Stim8hr | 87 | **+0,1668** | 47/87 (54%) |
+| Stim48hr | 87 | **−0,1362** | 36/87 (41%) |
 
-**Consiglio: 1, dopo aver corretto la condizione.** Due interrogazioni, nessun download, e dà un risultato
-falsificabile. Se la direzione non regge nemmeno sulle citochine stimolate, è un'informazione vera su
-TNFRSF1A, non un fallimento del metodo. La 2 la terrei per quando ci sarà un motivo più forte di 2,6 GB.
+Il segno cambia con la condizione e la quota di accordo è quella del caso. **Non è una contraddizione fra i
+due esperimenti: è assenza di potenza.** Nessuna delle 12 citochine significative nel CRISPRa ha un FDR sotto
+1 nel CRISPRi in condizione stimolata — le citochine sono poco espresse e DESeq2 non le chiama.
+
+> Questo smonta il consiglio che avevo dato alle 04:00. Avevo visto IFNG −0,611 a riposo contro +1,148
+> attivato e l'avevo preso per accordo: quel −0,611 ha **FDR nan**, cioè nessuna stima utilizzabile. Corretta
+> la condizione e guardati tutti e 87 i geni invece di una manciata scelta bene, l'accordo sparisce.
+
+Restano due strade:
+
+1. **Calcolare la DE su tutto il trascrittoma dal CRISPRa.** `HuTcellsCRISPRaPerturbSeq_Re-stimulated.h5Seurat`
+   **1,30 GB compressi** dentro lo zip Zenodo, `..._Resting.h5Seurat` **1,29 GB**. Sono HDF5 ma sono membri
+   *deflated*: un membro compresso non si legge a pezzi, va preso intero. **Serve il tuo permesso (regola 12).**
+   È l'unica strada che può davvero chiudere la fase 1 come il README la descrive.
+2. **Cambiare il criterio nel README**, dicendo che il confronto a due dataset non è possibile sui dati
+   pubblicati e perché, e chiudere la fase 1 su quello che c'è: il risultato CRISPRi, che **batte il baseline
+   di 23,5 volte**, con il CRISPRa come conferma qualitativa su IFNG e nulla più.
 
 ## Come è chiusa la fase 0
 
