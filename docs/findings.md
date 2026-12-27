@@ -207,3 +207,28 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Su tutte e 679 le righe con p_val_adj < 1, il rapporto p_val_adj / p_val vale esattamente 23384, senza una sola eccezione. Quindi l'oggetto Seurat ristimolato ha 23.384 feature rilevate, e la correzione non ha niente a che vedere con i 181 readout messi in prova.
 - **Source:** https://zenodo.org/records/5784651
 - **Matters:** E il numero di geni del trascrittoma CRISPRa, che serve per confrontarlo con i 10.282 geni del CRISPRi, e conferma per misura (non per memoria di come funziona FindMarkers) che la correzione e su tutto l'oggetto.
+
+## 2026-12-27 · La reimplementazione di FindMarkers riproduce la tabella pubblicata a meno dell'errore di macchina
+- **Value:** Sui 173 readout che gli autori hanno pubblicato per TNFRSF1A: differenza massima in avg_log2FC 5e-16, differenza massima nel log10 del p-value 4,17e-14, su tutti e 173. IFNG torna +1,147978736534007 contro il loro +1,1479787365340068.
+- **Source:** scripts/data/activation_transcriptome.py
+- **Matters:** E il cancello che permette di usare numeri che gli autori non hanno mai pubblicato: senza, i 23.384 geni sarebbero una stima nostra senza controllo.
+
+## 2026-12-27 · L'oggetto CRISPRa ristimolato: 23.384 geni, 28.453 cellule, 533 cellule TNFRSF1A contro 1.885 non bersaglio
+- **Value:** assays/SCT/data e 23.384 x 28.453 in formato colonna-per-cellula (CSC) con 76.570.051 valori non nulli. meta.data$gene ha 74 livelli (73 bersagli piu NO-TARGET), meta.data$crispr due (perturbed 26.568, NT 1.885). TNFRSF1A ha 533 cellule. I 23.384 confermano il moltiplicatore di Bonferroni misurato sulla tabella.
+- **Source:** scripts/data/activation_transcriptome.py
+- **Matters:** Dice che una sola perturbazione si legge senza riempire la macchina: 2.418 colonne contigue, 452 MB densi, contro i 5,3 GB dell'intera matrice.
+
+## 2026-12-27 · TNFRSF1A: spegnerlo a riposo muove il trascrittoma nella direzione opposta ad accenderlo
+- **Value:** CRISPRi a riposo contro CRISPRa ristimolato, su 3.104 geni misurati da entrambi: Pearson dei log2FC **-0,3123**, Spearman -0,3156. Degli 8 geni chiamati significativi da entrambi, 7 hanno segno opposto (binomiale unilaterale p = 0,0352). Ristretto ai 304 geni che il CRISPRa chiama significativi e che il CRISPRi stima a riposo: Pearson **-0,4871**, Spearman -0,5081. Nelle condizioni stimolate non c'e nulla: Stim8hr +0,0647, Stim48hr -0,0137.
+- **Source:** scripts/data/direction_agreement.py
+- **Matters:** E il primo risultato della fase 1 che usa due esperimenti indipendenti con perturbazioni opposte: due laboratori, due direzioni, un gene.
+
+## 2026-12-27 · L'anti-correlazione a riposo non e un effetto della lista di geni: il controllo lo esclude
+- **Value:** Il CRISPRi stima 3.148 geni su 10.282 a riposo e tutti e 10.282 da stimolato, e l'insieme a riposo e un sottoinsieme stretto di quello stimolato. Rifatto il confronto sugli stessi 3.104 geni per tutte e tre le condizioni: Rest -0,3123, Stim8hr **+0,0951**, Stim48hr -0,0546. La differenza resta, quindi parla la condizione e non la lista.
+- **Source:** scripts/data/direction_agreement.py
+- **Matters:** Senza questo controllo il risultato non si poteva leggere: una correlazione che compare solo dove ci sono meno geni e indistinguibile da un artefatto di selezione.
+
+## 2026-12-27 · Il confronto che chiude la fase 1 e tra condizioni diverse, e questo e il suo limite
+- **Value:** Il CRISPRa disponibile e misurato su cellule *ristimolate*; l'anti-correlazione compare contro il CRISPRi *a riposo*, cioe l'accoppiamento che non combacia. L'accoppiamento che combacia (CRISPRi stimolato contro CRISPRa ristimolato) non da nulla: +0,0647 e -0,0137. Il confronto a condizioni pari richiede il secondo oggetto dell'archivio, HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat, 1.354,07 MB non compressi (1.314,08 MB deflated), zenodo.org/records/5784651, che non e stato scaricato.
+- **Source:** scripts/data/direction_agreement.py
+- **Matters:** E il modo onesto di riportare il risultato: il numero regge ai controlli fatti, ma il controllo piu importante -- stessa condizione in tutti e due gli esperimenti -- non e stato fatto.

@@ -126,9 +126,7 @@ def seurat(tmp_path):
         data.create_dataset("data", data=matrix.data.astype(np.float64))
         data.create_dataset("indices", data=matrix.indices.astype(np.int32))
         data.create_dataset("indptr", data=matrix.indptr.astype(np.int32))
-        handle.create_dataset(
-            "assays/SCT/features", data=np.array([b"AAA", b"BBB", b"CCC"], dtype="S3")
-        )
+        handle.create_dataset("assays/SCT/features", data=np.array([b"AAA", b"BBB", b"CCC"], dtype="S3"))
         column = handle.create_group("meta.data/gene")
         column.create_dataset("levels", data=np.array([b"GENEX", b"NO-TARGET"], dtype="S9"))
         column.create_dataset("values", data=np.array([1, 1, 1, 2, 2, 2], dtype=np.int32))

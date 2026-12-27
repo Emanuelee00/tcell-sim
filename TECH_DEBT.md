@@ -44,3 +44,18 @@ globale dell'utente, che vuole un lavoro lungo che scrive mentre va e un file di
 Oggi costa pochi minuti, quindi non blocca niente. Diventa un problema appena il campione cresce o appena si
 calcola il baseline per più geni in fila. ms-contradictions ha già risolto lo stesso problema in
 `src/ms_drylab/resuming.py`: **da ricopiare, non da reinventare**.
+
+## `expression/` è a 6 moduli, e il settimo va diviso
+
+`src/tcell_sim/expression/` tiene `measured.py`, `activation.py`, `archive.py`, `recomputed.py`,
+`baseline.py` e `agreement.py`: sei, cioè oltre l'obiettivo di cinque e sotto il tetto di sette che
+`make structure` segnala. Non è rotto, ma la divisione va decisa adesso e non durante un refactor.
+
+**`archive.py` è quello che non c'entra.** Tira fuori un membro da un archivio zip remoto a pezzi:
+è idraulica, non espressione genica, e il giorno in cui servirà a un'altra fase (una mappa SBML
+dentro uno zip, per dire) starà nel posto sbagliato. La mossa è spostarlo in un posto suo appena
+serve a qualcos'altro, non prima: oggi ha un solo chiamante.
+
+Il resto si divide bene per responsabilità: `measured` e `activation` leggono tabelle pubblicate,
+`recomputed` ricalcola, `baseline` e `agreement` giudicano. Se arriva un settimo modulo, quella è
+la linea.

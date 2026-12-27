@@ -25,8 +25,11 @@ src/tcell_sim/
                   measured.py reads the CRISPRi of GSE314342 over range requests,
                   activation.py the CRISPRa of GSE190604 out of a 3.1 GB zip that is
                   never downloaded whole, archive.py pulls one large member of that zip
-                  a chunk at a time and resumes (rule 14), baseline.py places one
-                  perturbation among the others (rule 10)
+                  a chunk at a time and resumes (rule 14), recomputed.py redoes the
+                  CRISPRa differential expression on every gene the way the authors
+                  computed theirs on 173, baseline.py places one perturbation among the
+                  others (rule 10), agreement.py asks whether two opposite perturbations
+                  of one gene disagree as they should
   signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
   metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
   results/        writing and reading results as Parquet, every row carrying its
@@ -42,8 +45,12 @@ scripts/          the deterministic work of rule 8, in three groups by what each
                   possible: gene_in_library.py (is a gene perturbed, or only measured, in
                   a 10x .h5 on GEO), perturbation_effect.py, the command line over
                   src/tcell_sim/expression/ -- the reading itself lives in the package --
-                  and activation_matrix.py, which fetches the one file that cannot be read
-                  in pieces, resuming, after saying its name, source and size (rule 12)
+                  activation_matrix.py, which fetches the one file that cannot be read
+                  in pieces, resuming, after saying its name, source and size (rule 12),
+                  activation_transcriptome.py, which recomputes one gene's CRISPRa effect
+                  and refuses to be believed until it reproduces the published table, and
+                  direction_agreement.py, the phase-1 verdict with the control that says
+                  whether a correlation belongs to a condition or to a gene list
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
