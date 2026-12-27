@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **03:35**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **04:00**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -22,25 +22,60 @@ invece di 160 GB.
 
 ## Che cosa sta girando adesso
 
-**Il baseline vero su TNFRSF1A**, avviato alle 03:19 sulla macchina locale, contro il file remoto da 16,79 GB:
+**Il baseline su TNFRSF1A**, secondo tentativo, avviato alle 03:34:
 
 ```bash
 cd ~/projects/tcell-sim
 uv run python scripts/data/perturbation_effect.py --gene TNFRSF1A --condition Rest \
-    --baseline --sample 200 --seed 0 --out data/phase1/tnfrsf1a_rest.parquet
+    --baseline --sample 200 --seed 0 --progress data/phase1/tnfrsf1a_rest_baseline.csv
 ```
 
-- Log: `data/phase1/tnfrsf1a_rest.log` (nel repository, non in `/tmp`, quindi sopravvive a un riavvio).
-- **Il Parquet è già scritto**: 47 righe, 3514 byte. Quello è il risultato; il baseline è il confronto.
-- Legge 200 righe da 82 KB una alla volta. Se muore a metà, le richieste fatte sono perse: non c'è ancora
-  ripresa incrementale. È in `TECH_DEBT.md`.
+- Avanzamento: `data/phase1/tnfrsf1a_rest_baseline.csv.progress` (una riga per perturbazione letta).
+  Alle 04:00 era a **71 righe su 201**.
+- **Il primo tentativo è fallito** alle 03:28 con `fsspec.exceptions.FSTimeoutError` dopo ~15 minuti,
+  e ha perso tutto: i conteggi stavano in memoria. Ora ogni riga è scritta e chiusa prima di chiedere
+  la successiva (`src/tcell_sim/resuming.py`), quindi un secondo timeout costa una riga, non quindici minuti.
+- **Se è morto di nuovo**: rilancia lo stesso comando. Riprende dalle righe già fatte e richiede quelle
+  che avevano fallito.
+- Il Parquet del risultato c'è già: `data/phase1/tnfrsf1a_rest.parquet`, 47 righe, 3514 byte.
 
-Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle
-03:10: non consuma più. Gli snapshot scaricati restano in `data/vecoli-colab/` (non committati).
+Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle 03:10.
 
 ⚠️ `colab sessions` mostra **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
-questo progetto. **Non è stata toccata**, secondo la regola delle sessioni condivise. Se non serve a nessuno,
-consuma: va chiesto al proprietario.
+questo progetto. **Non toccata.** Se non serve a nessuno, consuma.
+
+## ⛔ La decisione che blocca la fase 1
+
+Il README dice che la fase 1 si chiude quando *«il verdetto su TNFRSF1A regge il confronto con entrambi i
+dataset, CRISPRi e CRISPRa»*. **Quel confronto, sulle tabelle già calcolate, non si può fare:**
+
+| | |
+|---|---|
+| CRISPRi (GSE314342), TNFRSF1A spento | **47 geni** significativi al 10% FDR: recettori e componenti NF-κB |
+| CRISPRa (GSE190604), TNFRSF1A attivato | **173 letture**, tutte e sole le citochine di GO:0005125 |
+| Geni in comune | **zero** |
+
+Le tre strade, e quella che consiglio:
+
+1. **Confrontare sulle letture che il CRISPRa misura davvero.** 15 dei 16 geni citochinici più forti del
+   CRISPRa *sono* misurati anche nel CRISPRi, solo non significativi. Le direzioni per ora tornano: IFNG
+   −0,611 spento contro +1,148 attivato, CD70 −0,672 contro +0,352, GZMB −0,829 contro +0,607.
+   **Il problema**: molti log2FC del CRISPRi hanno `FDR = nan` (IFNG compreso), cioè DESeq2 non ha prodotto
+   una stima utilizzabile. Trattarli come stime è esattamente ciò che la regola di onestà vieta. Dei 6 con un
+   FDR vero, 4 su 6 vanno in direzione opposta: non basta a concludere niente.
+   **E un errore mio da correggere prima di qualunque conclusione**: ho confrontato il CRISPRi *a riposo* con
+   il CRISPRa *ristimolato*. Non è un confronto alla pari. Il file CRISPRi ha `Stim8hr` e `Stim48hr`: vanno
+   interrogati quelli. Costa due interrogazioni.
+2. **Calcolare la DE su tutto il trascrittoma dal CRISPRa.** Gli oggetti Seurat sono dentro lo stesso zip:
+   `HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat` **1,29 GB compressi**, `..._Re-stimulated.h5Seurat` **1,30 GB**.
+   Sono HDF5, quindi in teoria leggibili a richieste range — ma sono membri *deflated* dello zip, e un membro
+   compresso non si legge a pezzi: andrebbe scaricato intero. **Serve il tuo permesso (regola 12).**
+3. **Cambiare il criterio di chiusura della fase 1** nel README, dicendo che il confronto a due dataset si fa
+   sulle citochine e non sul trascrittoma, e perché.
+
+**Consiglio: 1, dopo aver corretto la condizione.** Due interrogazioni, nessun download, e dà un risultato
+falsificabile. Se la direzione non regge nemmeno sulle citochine stimolate, è un'informazione vera su
+TNFRSF1A, non un fallimento del metodo. La 2 la terrei per quando ci sarà un motivo più forte di 2,6 GB.
 
 ## Come è chiusa la fase 0
 
