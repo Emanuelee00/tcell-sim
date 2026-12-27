@@ -33,3 +33,14 @@ mancano e con quale comando si rimediano, ma nessuna di loro è versionata qui.
   disponibili. Il valore vero si legge nel `trace--*.csv` dopo il primo run. (2026-12-27)
 - **`maturin` non è installato** sulla macchina. Serve solo se un giorno un nucleo in Rust diventerà necessario,
   e per ora non lo è. (2026-12-26)
+
+## Il baseline non riprende da dove si era fermato
+
+`src/tcell_sim/expression/baseline.py` legge 200 righe da 82 KB una alla volta e tiene i conteggi in memoria.
+Se il processo muore a metà, tutte le richieste già fatte sono perse e si ricomincia da zero: contro la regola
+globale dell'utente, che vuole un lavoro lungo che scrive mentre va e un file di avanzamento che dica che cosa
+è già stato chiesto.
+
+Oggi costa pochi minuti, quindi non blocca niente. Diventa un problema appena il campione cresce o appena si
+calcola il baseline per più geni in fila. ms-contradictions ha già risolto lo stesso problema in
+`src/ms_drylab/resuming.py`: **da ricopiare, non da reinventare**.
