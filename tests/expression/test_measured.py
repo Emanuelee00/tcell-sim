@@ -74,3 +74,33 @@ def test_responders_obeys_the_same_threshold(de_stats):
 
 def test_responders_asked_for_nothing_returns_nothing(de_stats):
     assert responders([], url=de_stats()) == {}
+
+
+def test_responders_writes_each_count_before_asking_the_next(de_stats, tmp_path):
+    # The failure this guards against: 15 minutes of requests lost to one timeout.
+    from tcell_sim.resuming import resume_from
+
+    out = tmp_path / "counts.csv"
+    responders([0, 2], url=de_stats(), progress=out)
+    rows, asked = resume_from(out)
+    # responders() records as it goes and does not clear up: only a finished read drops the
+    # partial files, and that is standing()'s call to make, not this function's.
+    assert asked == {"0": True, "2": True}
+    assert [r["responders"] for r in rows] == ["3", "0"]
+
+
+def test_responders_skips_a_row_already_counted(de_stats, tmp_path):
+    from tcell_sim.resuming import note
+
+    out = tmp_path / "counts.csv"
+    note(out, [{"row": 0, "responders": 999}], "0", failed=False)
+    # 999 is impossible for this file, so if it comes back the row was read from disk, not the wire.
+    assert responders([0, 2], url=de_stats(), progress=out)[0] == 999
+
+
+def test_responders_asks_a_failed_row_again(de_stats, tmp_path):
+    from tcell_sim.resuming import note
+
+    out = tmp_path / "counts.csv"
+    note(out, [], "0", failed=True)
+    assert responders([0], url=de_stats(), progress=out)[0] == 3

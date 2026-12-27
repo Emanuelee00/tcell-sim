@@ -12,10 +12,13 @@ Measured 2026-12-27 on this machine: the whole answer for one gene costs about a
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import fsspec
 import h5py
 import numpy as np
+
+from tcell_sim.resuming import answered_in, note, resume_from
 
 # TOOLBOX: CONFIG BEGIN
 #: The DE results of Zhu, Dann et al., Cell 189:6988-7012 (2026), on the CZI Virtual Cell Models platform.
@@ -109,7 +112,12 @@ def _open(url: str):
     return h5py.File(url, "r")
 
 
-def responders(rows: list[int], url: str = DE_STATS_URL, fdr: float = FDR) -> dict[int, int]:
+def responders(
+    rows: list[int],
+    url: str = DE_STATS_URL,
+    fdr: float = FDR,
+    progress: Path | None = None,
+) -> dict[int, int]:
     """How many genes responded to each of several perturbations, by row index.
 
     This exists for the baseline (CLAUDE.md rule 10), which needs the count for hundreds of
@@ -120,6 +128,10 @@ def responders(rows: list[int], url: str = DE_STATS_URL, fdr: float = FDR) -> di
         rows: Row indices, as `perturbations` returns them.
         url: The .h5ad file, local path or https URL.
         fdr: Count a gene as responding at or below this adjusted p-value.
+        progress: When given, the final path a caller will write to. Each row's count is written
+            beside it and closed before the next row is asked, and a row already answered is not
+            asked again. Without it, an interruption throws away every request already made -- which
+            is exactly what happened on 2026-12-27, 15 minutes in.
 
     Returns:
         A mapping from row index to the number of genes at or below the threshold.
@@ -127,12 +139,26 @@ def responders(rows: list[int], url: str = DE_STATS_URL, fdr: float = FDR) -> di
     Raises:
         OSError: If the file cannot be opened or read.
     """
-    counts = {}
+    counts: dict[int, int] = {}
+    if progress is not None:
+        done, asked = resume_from(progress)
+        counts = {int(r["row"]): int(r["responders"]) for r in done if int(r["row"]) in set(rows)}
+        rows = [r for r in rows if str(r) not in answered_in(asked)]
     with _open(url) as f:
         log_fc_layer = f["layers"]["log_fc"]
         adj_p_layer = f["layers"]["adj_p_value"]
         for row in rows:
-            log_fc = log_fc_layer[row, :]
-            adj_p = adj_p_layer[row, :]
+            try:
+                log_fc = log_fc_layer[row, :]
+                adj_p = adj_p_layer[row, :]
+            except OSError:
+                # One refused or timed-out range request. Recorded as failed, so a later run asks
+                # again: a failure is not an answer, and reading it as one would turn a network
+                # hiccup into "this perturbation changed nothing".
+                if progress is not None:
+                    note(progress, [], str(row), failed=True)
+                raise
             counts[row] = int(np.count_nonzero((adj_p <= fdr) & np.isfinite(log_fc)))
+            if progress is not None:
+                note(progress, [{"row": row, "responders": counts[row]}], str(row), failed=False)
     return counts

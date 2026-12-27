@@ -16,8 +16,10 @@ from __future__ import annotations
 import random
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 from tcell_sim.expression.measured import DE_STATS_URL, FDR, perturbations, responders
+from tcell_sim.resuming import finish
 
 
 @dataclass(frozen=True)
@@ -74,6 +76,7 @@ def standing(
     size: int = 200,
     seed: int = 0,
     fdr: float = FDR,
+    progress: Path | None = None,
 ) -> Standing:
     """Place one perturbation against a random sample of the others in its condition.
 
@@ -84,6 +87,9 @@ def standing(
         size: How many other perturbations to compare against.
         seed: Seeds the sample.
         fdr: The adjusted p-value threshold, the same one on both sides of the comparison.
+        progress: When given, where the counts are kept as they arrive, so an interrupted run
+            resumes instead of starting over. Two hundred rows are about fifteen minutes of
+            requests, and a single timed-out read used to cost all of them.
 
     Returns:
         Where the gene sits among them.
@@ -97,9 +103,11 @@ def standing(
         raise KeyError(f"{gene} in {condition} is not among the {len(index)} perturbations tested")
     target = index[(gene, condition)]
     rows = [r for r in sample_rows(index, condition, size, seed) if r != target]
-    counts = responders([target, *rows], url=url, fdr=fdr)
+    counts = responders([target, *rows], url=url, fdr=fdr, progress=progress)
     mine = counts[target]
     others = sorted(counts[r] for r in rows)
+    if progress is not None:
+        finish(progress)
     return Standing(
         gene=gene,
         condition=condition,

@@ -162,3 +162,18 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Il file trace--<experiment>--<data>.csv esiste solo con -with-trace. Gli stessi campi (realtime, peak_rss, exit, status, start, complete) sono in <experiment>_report.html, in un window.data incorporato, che pero' contiene lo script di shell del task con le virgolette protette alla maniera JavaScript (\\') e va riparato prima di json.loads.
 - **Source:** studies/vecoli-reproduction/read_run.py
 - **Matters:** Chi cerca il trace CSV che la documentazione nomina non lo trova e crede che il run non abbia misurato nulla. I numeri ci sono, in un altro file e in un formato rotto.
+
+## 2026-12-27 · Il CRISPRa di GSE190604 si legge senza scaricare 3,1 GB
+- **Value:** Zenodo risponde 206 Partial Content sullo zip da 3.055.676.205 byte, quindi zipfile.ZipFile su fsspec legge la directory centrale (148 membri) e estrae un membro solo. Perturb-seq/data/DE_NT-vs-sgRNA_cytokine-genes_re-stim.txt: 681.704 byte scompattati, 0,21 MB compressi, 11.937 righe, 69 geni attivati x 173 citochine lette.
+- **Source:** https://zenodo.org/records/5784651
+- **Matters:** Lo stesso trucco delle richieste range, su uno zip invece che su un HDF5. Evita un download da 3,1 GB che avrebbe richiesto il permesso dell'utente.
+
+## 2026-12-27 · TNFRSF1A attivato fa salire IFNG, nel CRISPRa
+- **Value:** crispr_gene TNFRSF1A, mRNA_gene IFNG: avg_log2FC +1.1479787365340068, p_val_adj 1.0126595193042032e-34, pct.1 0,79 contro pct.2 0,577. T primarie ristimolate, Schmidt e Steinhart et al. 2022 (PMID 35113687).
+- **Source:** https://zenodo.org/records/5784651
+- **Matters:** E' il guadagno di funzione sullo stesso gene su cui il CRISPRi mostra la perdita: le due direzioni esistono entrambe, da due laboratori.
+
+## 2026-12-27 · I due dataset non condividono nemmeno un gene significativo
+- **Value:** 47 geni significativi al 10% FDR nel CRISPRi (TNFRSF1A spento, Rest) contro i 173 geni letti nel CRISPRa per TNFRSF1A: intersezione VUOTA. Il CRISPRa precalcolato copre solo le citochine (GO:0005125); i 47 del CRISPRi sono recettori e componenti NF-kB, non citochine secrete.
+- **Source:** data/phase1/tnfrsf1a_rest.parquet
+- **Matters:** Il criterio di chiusura della fase 1 nel README chiede che il verdetto regga su entrambi i dataset. Sulle tabelle gia' calcolate quel confronto NON si puo' fare. Serve una decisione.

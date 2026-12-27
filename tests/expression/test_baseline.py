@@ -128,3 +128,26 @@ def test_median_of_an_odd_count_is_the_middle_value():
 def test_median_of_nothing_is_an_error():
     with pytest.raises(ValueError):
         _median([])
+
+
+def test_a_finished_standing_leaves_no_partial_files(de_stats, tmp_path):
+    # Only a finished read wears the final name; nothing downstream should have to ask.
+    from tcell_sim.resuming import partial_of
+
+    out = tmp_path / "baseline.csv"
+    path = _spread(de_stats, mine=9, others=[1, 1, 1, 1])
+    standing("TARGET", "Rest", url=path, size=10, progress=out)
+    assert not any(p.exists() for p in partial_of(out))
+
+
+def test_standing_resumes_from_what_a_killed_run_left(de_stats, tmp_path):
+    from tcell_sim.resuming import note
+
+    out = tmp_path / "baseline.csv"
+    path = _spread(de_stats, mine=9, others=[1, 1, 1, 1])
+    # Row 1 is recorded as having 500 responders, which this file cannot produce. Without the
+    # resume the four others all have 1 and TARGET's 9 beats every one of them; with it, one of
+    # them beats TARGET, so the percentile drops. The median does not move, because one outlier
+    # out of four cannot move a median -- which is why the percentile is what this asserts.
+    note(out, [{"row": 1, "responders": 500}], "1", failed=False)
+    assert standing("TARGET", "Rest", url=path, size=10, progress=out).percentile == 75.0
