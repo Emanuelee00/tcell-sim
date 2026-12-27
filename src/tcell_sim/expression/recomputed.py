@@ -18,17 +18,33 @@ copies on purpose:
 The check that this module is right is therefore not a unit test: it is running it on the 181
 readouts the authors tested and getting their numbers back, exactly as phase 0 was checked by
 recomputing vEcoli's Pearson and finding it rounded to vEcoli's own printed title.
+
+**Reading the object without filling the machine.** `assays/SCT/data` is 23,384 features by 28,453
+cells, stored column-major (CSC, one column a cell) with 76,570,051 non-zeros: 919 MB of values and
+indices before anything is made dense. One comparison needs two cohorts -- 533 cells for TNFRSF1A
+and 1,885 non-targeting -- which is 8.5% of the columns, and in a CSC a column is a contiguous
+slice, so only those slices are read. The dense block that comes out is 23,384 by 2,418, 452 MB,
+which this machine's 8.73 GB can hold; the whole matrix, dense, would be 5.3 GB and could not be
+worked on.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
+import h5py
 import numpy as np
 from scipy.stats import mannwhitneyu
 
 #: Seurat's `pseudocount.use`, added to both means before the ratio is taken.
 PSEUDOCOUNT = 1.0
+
+#: The assay the authors tested on: SCTransform's corrected, log-normalised counts.
+ASSAY = "SCT"
+
+#: The level of `meta.data$gene` that marks a non-targeting control cell.
+CONTROL = "NO-TARGET"
 
 
 @dataclass(frozen=True)
@@ -82,9 +98,14 @@ def markers(
         raise ValueError(f"{expression.shape[0]} rows against {len(genes)} names")
     if perturbed.size == 0 or control.size == 0:
         raise ValueError(f"{perturbed.size} perturbed cells against {control.size} control cells")
-    multiplier = features if features is not None else len(genes)
     left = expression[:, perturbed]
     right = expression[:, control]
+    multiplier = features if features is not None else len(genes)
+    return _rows(genes, left, right, multiplier)
+
+
+def _rows(genes: list[str], left: np.ndarray, right: np.ndarray, multiplier: int) -> list[Marker]:
+    """Compute the four numbers for every gene and put them in the order the genes came in."""
     fold = _fold_change(left, right)
     # Wilcoxon row by row: scipy vectorises over an axis. A row that is constant everywhere -- and
     # transcriptome-wide, thousands of genes are detected in no cell at all -- has no rank
@@ -94,14 +115,16 @@ def markers(
     statistic = mannwhitneyu(left, right, axis=1, alternative="two-sided")
     raw = np.nan_to_num(np.asarray(statistic.pvalue, dtype=float), nan=1.0)
     adjusted = np.minimum(raw * multiplier, 1.0)
+    detected_left = np.count_nonzero(left, axis=1) / left.shape[1]
+    detected_right = np.count_nonzero(right, axis=1) / right.shape[1]
     return [
         Marker(
             gene=name,
             log_fc=float(fold[row]),
             p_value=float(raw[row]),
             adj_p_value=float(adjusted[row]),
-            pct_perturbed=float(np.count_nonzero(left[row]) / left.shape[1]),
-            pct_control=float(np.count_nonzero(right[row]) / right.shape[1]),
+            pct_perturbed=float(detected_left[row]),
+            pct_control=float(detected_right[row]),
         )
         for row, name in enumerate(genes)
     ]
@@ -114,3 +137,87 @@ def _fold_change(left: np.ndarray, right: np.ndarray) -> np.ndarray:
     off in most cells and loud in a few moves the un-logged mean far more than the logged one.
     """
     return np.log2((np.expm1(left).mean(axis=1) + PSEUDOCOUNT) / (np.expm1(right).mean(axis=1) + PSEUDOCOUNT))
+
+
+def features(path: Path, assay: str = ASSAY) -> list[str]:
+    """Every gene the assay measured, in the order its rows are stored.
+
+    Args:
+        path: The `.h5Seurat` object.
+        assay: Which assay to read. SCT, as the authors' script used.
+
+    Returns:
+        The feature names, 23,384 of them in the re-stimulated object.
+
+    Raises:
+        KeyError: If the object has no such assay.
+        OSError: If the file cannot be read as HDF5.
+    """
+    with h5py.File(path, "r") as handle:
+        return _text(handle["assays"][assay]["features"][:])
+
+
+def cohorts(path: Path, gene: str) -> tuple[np.ndarray, np.ndarray]:
+    """Which cells carry one gene's guides, and which carry the non-targeting ones.
+
+    Args:
+        path: The `.h5Seurat` object.
+        gene: The CRISPRa target gene's symbol.
+
+    Returns:
+        The column indices of the perturbed cells and of the control cells, both sorted. Sorted
+        because the matrix is read by contiguous column slices and an unsorted list would read the
+        same slices twice.
+
+    Raises:
+        KeyError: If no guide in this experiment targeted that gene.
+        OSError: If the file cannot be read as HDF5.
+    """
+    with h5py.File(path, "r") as handle:
+        column = handle["meta.data"]["gene"]
+        levels = _text(column["levels"][:])
+        # R factors are one-based, and hdf5r stores the codes as R holds them.
+        codes = column["values"][:]
+    if gene not in levels:
+        raise KeyError(f"no guide in this experiment targeted {gene}")
+    perturbed = np.flatnonzero(codes == levels.index(gene) + 1)
+    control = np.flatnonzero(codes == levels.index(CONTROL) + 1)
+    return perturbed, control
+
+
+def expression(path: Path, columns: np.ndarray, assay: str = ASSAY) -> np.ndarray:
+    """Read some cells' whole expression profile, dense, out of the column-major sparse matrix.
+
+    Args:
+        path: The `.h5Seurat` object.
+        columns: The cell indices to read, sorted.
+        assay: Which assay to read.
+
+    Returns:
+        A features-by-`columns` array of the log-normalised values, zeros where the sparse matrix
+        stores nothing.
+
+    Raises:
+        KeyError: If the object has no such assay.
+        OSError: If the file cannot be read as HDF5.
+        ValueError: If `columns` is empty or names a cell the matrix does not hold.
+    """
+    if columns.size == 0:
+        raise ValueError("no cells asked for")
+    with h5py.File(path, "r") as handle:
+        group = handle["assays"][assay]["data"]
+        rows, cells = (int(n) for n in group.attrs["dims"])
+        if int(columns.max()) >= cells or int(columns.min()) < 0:
+            raise ValueError(f"cell {int(columns.max())} outside the {cells} this matrix holds")
+        indptr = group["indptr"][:]
+        block = np.zeros((rows, columns.size), dtype=np.float64)
+        for position, cell in enumerate(columns):
+            start, end = int(indptr[cell]), int(indptr[cell + 1])
+            if end > start:
+                block[group["indices"][start:end], position] = group["data"][start:end]
+    return block
+
+
+def _text(values: np.ndarray) -> list[str]:
+    """HDF5 gives R's character vectors as bytes or as objects, depending on how they were written."""
+    return [value.decode() if isinstance(value, bytes) else str(value) for value in values]

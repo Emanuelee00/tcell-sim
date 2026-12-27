@@ -99,3 +99,108 @@ def test_a_gene_detected_in_no_cell_answers_one_and_not_nan() -> None:
     assert found[0].p_value == pytest.approx(1.0)
     assert found[0].adj_p_value == pytest.approx(1.0)
     assert found[0].pct_perturbed == 0.0
+
+
+# --- reading the object -------------------------------------------------------------------------
+
+
+@pytest.fixture
+def seurat(tmp_path):
+    """A small .h5Seurat laid out the way SeuratDisk writes one: CSC by cell, R's 1-based factors."""
+    import h5py
+    from scipy import sparse
+
+    # Three genes, six cells. Cells 0-2 carry GENEX's guides, 3-5 the non-targeting ones.
+    dense = np.array(
+        [
+            [1.0, 2.0, 3.0, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+            [5.0, 5.0, 5.0, 5.0, 5.0, 5.0],
+        ]
+    )
+    matrix = sparse.csc_matrix(dense)
+    path = tmp_path / "small.h5Seurat"
+    with h5py.File(path, "w") as handle:
+        data = handle.create_group("assays/SCT/data")
+        data.attrs["dims"] = np.array(dense.shape, dtype=np.int32)
+        data.create_dataset("data", data=matrix.data.astype(np.float64))
+        data.create_dataset("indices", data=matrix.indices.astype(np.int32))
+        data.create_dataset("indptr", data=matrix.indptr.astype(np.int32))
+        handle.create_dataset(
+            "assays/SCT/features", data=np.array([b"AAA", b"BBB", b"CCC"], dtype="S3")
+        )
+        column = handle.create_group("meta.data/gene")
+        column.create_dataset("levels", data=np.array([b"GENEX", b"NO-TARGET"], dtype="S9"))
+        column.create_dataset("values", data=np.array([1, 1, 1, 2, 2, 2], dtype=np.int32))
+    return path, dense
+
+
+def test_features_reads_the_names_in_row_order(seurat) -> None:
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import features
+
+    assert features(path) == ["AAA", "BBB", "CCC"]
+
+
+def test_cohorts_reads_r_factors_as_one_based(seurat) -> None:
+    """Zero-based codes would put the control cells where the perturbed ones are, silently."""
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import cohorts
+
+    perturbed, control = cohorts(path, "GENEX")
+    assert list(perturbed) == [0, 1, 2]
+    assert list(control) == [3, 4, 5]
+
+
+def test_cohorts_refuses_a_gene_nobody_targeted(seurat) -> None:
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import cohorts
+
+    with pytest.raises(KeyError, match="targeted ABSENT"):
+        cohorts(path, "ABSENT")
+
+
+def test_expression_rebuilds_the_dense_block_from_the_sparse_columns(seurat) -> None:
+    path, dense = seurat
+    from tcell_sim.expression.recomputed import expression
+
+    block = expression(path, np.array([0, 2, 4]))
+    assert np.array_equal(block, dense[:, [0, 2, 4]])
+
+
+def test_expression_refuses_an_empty_request(seurat) -> None:
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import expression
+
+    with pytest.raises(ValueError, match="no cells"):
+        expression(path, np.array([], dtype=int))
+
+
+def test_expression_refuses_a_cell_the_matrix_does_not_hold(seurat) -> None:
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import expression
+
+    with pytest.raises(ValueError, match="outside"):
+        expression(path, np.array([0, 99]))
+
+
+def test_the_whole_round_trip_finds_the_gene_that_moved(seurat) -> None:
+    path, _ = seurat
+    from tcell_sim.expression.recomputed import cohorts, expression, features
+
+    names = features(path)
+    perturbed, control = cohorts(path, "GENEX")
+    columns = np.sort(np.concatenate([perturbed, control]))
+    block = expression(path, columns)
+    seat = {cell: position for position, cell in enumerate(columns)}
+    found = markers(
+        block,
+        names,
+        np.array([seat[c] for c in perturbed]),
+        np.array([seat[c] for c in control]),
+        features=len(names),
+    )
+    by_name = {row.gene: row for row in found}
+    assert by_name["AAA"].log_fc > 0
+    assert by_name["BBB"].log_fc < 0
+    assert by_name["CCC"].log_fc == pytest.approx(0.0)
