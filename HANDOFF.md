@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **11:20**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **13:05**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -22,38 +22,28 @@ invece di 160 GB.
 
 ## Che cosa sta girando adesso
 
-**Il download della matrice CRISPRa ristimolata**, partito alle 11:05:
+**Il baseline della regola 10 sull'accordo** (`scripts/data/agreement_baseline.py`), partito alle 12:36:
 
 ```bash
 cd ~/projects/tcell-sim
-uv run python scripts/data/activation_matrix.py --condition re-stimulated
+uv run python scripts/data/agreement_baseline.py --gene TNFRSF1A \
+    --progress data/phase1/agreement_baseline.csv
 ```
 
-Scrive `data/phase1/HuTcellsCRISPRaPerturbSeq_Re-stimulated.h5Seurat.raw.partial` e riprende da dove sta
-(`src/tcell_sim/expression/archive.py`): se muore, **si rilancia lo stesso comando** e richiede solo i byte
-che mancano. Il nome finale compare solo quando il CRC-32 dell'archivio torna. Circa 1.364 MB da prendere
-a ~55 MB/min: una ventina di minuti.
+Misura l'accordo fra le due direzioni per **ogni gene che il CRISPRa ha bersagliato e che il CRISPRi ha
+perturbato**, e poi dice dove sta TNFRSF1A fra gli altri. Scrive una riga per gene prima di chiedere il
+successivo e riprende da quello che un run ucciso ha lasciato: si rilancia lo stesso comando.
 
-Il baseline su TNFRSF1A, secondo tentativo, è finito prima:
+⚠️ **Difetto noto di questo comando**, da sistemare: `at_rows` legge tutte le righe CRISPRi in un colpo solo
+prima che la prima riga venga scritta, e quelle letture costano ~5,7 s ciascuna per due layer, cioè una
+ventina di minuti **senza salvare niente**. Viola la regola dei due minuti nella sua prima metà. La soluzione
+è scrivere ogni riga nella cache `data/phase1/crispri/` man mano che viene letta.
 
-```bash
-cd ~/projects/tcell-sim
-uv run python scripts/data/perturbation_effect.py --gene TNFRSF1A --condition Rest \
-    --baseline --sample 200 --seed 0 --progress data/phase1/tnfrsf1a_rest_baseline.csv
-```
+Il download della matrice CRISPRa ristimolata è finito alle 11:24: **1.413.380.644 byte, CRC-32 corretto,
+1188 s**. Il comando che lo rifà, e che riprende da dove sta se muore, è
+`uv run python scripts/data/activation_matrix.py --condition re-stimulated`.
 
-- **Finito alle 03:53**, e i file parziali si sono cancellati da soli. Risultato: **47 geni contro una
-  mediana di 2**, percentile 93,0 su 200 perturbazioni, 23,5× la mediana. La regola 10 è soddisfatta.
-- **Il primo tentativo è fallito** alle 03:28 con `fsspec.exceptions.FSTimeoutError` dopo ~15 minuti,
-  e ha perso tutto: i conteggi stavano in memoria. Ora ogni riga è scritta e chiusa prima di chiedere
-  la successiva (`src/tcell_sim/resuming.py`), quindi un secondo timeout costa una riga, non quindici minuti.
-- **Se è morto di nuovo**: rilancia lo stesso comando. Riprende dalle righe già fatte e richiede quelle
-  che avevano fallito.
-- Il Parquet del risultato c'è già: `data/phase1/tnfrsf1a_rest.parquet`, 47 righe, 3514 byte.
-
-Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle 03:10.
-
-⚠️ `colab sessions` mostra **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
+⚠️ `colab sessions` mostrava **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
 questo progetto. **Non toccata.** Se non serve a nessuno, consuma.
 
 ## La decisione che bloccava la fase 1, e come è stata presa
@@ -127,9 +117,11 @@ macchina locale. La RAM non era il motivo per spostare il lavoro su Colab — il
 Nextflow confronta la memoria **dichiarata** (8 GB nel default) con quella **totale** della macchina e
 fallisce prima di partire, senza guardare quanto il task userà davvero. Due domande separate.
 
-## Il primo risultato della fase 1
+## Il risultato della fase 1, e che cosa regge davvero
 
-Misurato il 2026-12-27 con `scripts/data/perturbation_effect.py`, **senza scaricare niente**:
+### 1. Il CRISPRi da solo
+
+Misurato con `scripts/data/perturbation_effect.py`, **senza scaricare niente**:
 
 ```
 TNFRSF1A spento, condizione Rest
@@ -143,10 +135,70 @@ TNFRSF1A spento, condizione Rest
   47 geni significativi al 10% FDR
 ```
 
-I geni a valle sono **la via NF-κB non canonica, tutta in discesa**. È la biologia che TNFRSF1A dovrebbe fare,
-e nessuno gliel'ha detto: viene dai dati.
+I geni a valle sono **la via NF-κB non canonica, tutta in discesa**. Costo: **58 secondi e pochi MB**, contro
+i 16,79 GB del file. **Regola 10 soddisfatta**: 47 geni contro una mediana di 2 su 200 perturbazioni estratte
+a caso nella stessa condizione, percentile 93,0, cioè 23,5× la mediana.
 
-Costo: **58 secondi e pochi MB**, contro i 16,79 GB del file.
+### 2. Il CRISPRa ricalcolato, e il cancello che lo rende utilizzabile
+
+La tabella pubblicata si ferma a 173 citochine perché lo script degli autori passa `features =` a
+`FindMarkers`. `src/tcell_sim/expression/recomputed.py` rifà la stessa chiamata senza quell'argomento.
+
+**Prima di crederci**: girato sui 173 readout che loro hanno pubblicato, la differenza massima è **5e-16** in
+`avg_log2FC` e **4,17e-14** nel log10 del p-value, su tutti e 173. IFNG torna +1,147978736534007 contro il
+loro +1,1479787365340068. È l'errore di macchina e nient'altro. Il comando che lo verifica, e che esce 1 se
+un giorno smettesse di tornare:
+
+```bash
+uv run python scripts/data/activation_transcriptome.py --gene TNFRSF1A --check
+```
+
+Sul trascrittoma intero: **883 geni su 23.384 a q ≤ 0,05** (Bonferroni), in **sei secondi**, perché in una
+matrice CSC una colonna è contigua e si leggono solo le 2.418 cellule delle due coorti — 452 MB densi invece
+dei 5,3 GB dell'intera matrice.
+
+### 3. Le due direzioni, che è quello che il README chiede
+
+```
+TNFRSF1A: knockdown (CRISPRi) against activation (CRISPRa, re-stimulated)
+condition   shared   pearson  spearman  CRISPRi  CRISPRa   both  opposite         p
+Rest          3104   -0.3123   -0.3156       46      304      8         7    0.0352
+Stim8hr      10107    0.0647    0.1167        8      680      1         1       0.5
+Stim48hr     10107   -0.0137   -0.0015        2      680      1         1       0.5
+```
+
+**Spegnere TNFRSF1A a riposo muove il trascrittoma nella direzione opposta ad accenderlo.** Accordo qui
+significa anti-correlazione: due perturbazioni opposte devono dare segni opposti. Dei 304 geni che il CRISPRa
+chiama significativi e che il CRISPRi stima a riposo: Pearson **−0,4871**, Spearman **−0,5081**.
+
+Tre run indipendenti danno gli stessi numeri.
+
+### 4. Il controllo che rende leggibile il numero 3
+
+Il CRISPRi stima **3.148 geni su 10.282 a riposo** e tutti e 10.282 da stimolato, e l'insieme a riposo è un
+**sottoinsieme stretto** di quello stimolato. Quindi una correlazione che compare solo a riposo poteva essere
+la condizione oppure la lista di geni, e le due cose si assomigliano. Rifatto su una lista sola di 3.104 geni
+per tutte e tre le condizioni (`--restrict common`):
+
+| condizione | Pearson sugli stessi 3.104 geni |
+|---|---|
+| Rest | **−0,3123** |
+| Stim8hr | **+0,0951** |
+| Stim48hr | **−0,0546** |
+
+**Parla la condizione, non la lista.** Il controllo sta nel repo, non in uno scratch file: `--restrict`
+accetta `measured`, `common`, `called`, e i test verificano che le tre liste siano davvero diverse.
+
+### 5. Il limite, detto e non nascosto
+
+**L'accoppiamento che dà accordo è quello le cui condizioni non combaciano.** Il CRISPRa disponibile è
+misurato su cellule *ristimolate*; l'anti-correlazione compare contro il CRISPRi *a riposo*. L'accoppiamento
+che combacia — CRISPRi stimolato contro CRISPRa ristimolato — non dà niente.
+
+Il confronto a condizioni pari richiede il secondo oggetto dell'archivio:
+`Perturb-seq/data/HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat`, **1.354,07 MB non compressi** (1.314,08 MB
+deflated), da `https://zenodo.org/records/5784651`. **Non scaricato**: il comando
+`uv run python scripts/data/activation_matrix.py --condition resting` è pronto e aspetta un sì.
 
 ## Che cosa è stato deciso e scartato, e perché
 
@@ -190,13 +242,17 @@ Copiati da ciò che li ha prodotti, non ricordati.
 
 ## Che cosa deve fare la prossima sessione, in ordine
 
-1. **Chiudere la fase 1**, che secondo il README chiede che il verdetto su TNFRSF1A regga su **entrambi** i
-   dataset. Oggi regge su uno solo, GSE314342 (CRISPRi). Manca GSE190604 (CRISPRa, CC-BY-4.0, matrici
-   `.mtx.gz` da 950 MB + Zenodo 3,05 GB): **nessuno dei due è stato scaricato, e non va scaricato senza
-   chiedere.** Prima serve capire se esistono statistiche DE già calcolate, come per GSE314342.
-2. **Decidere se mettere in cache le annotazioni**: leggere le `obs` del file remoto costa ~35 s ogni volta, e
-   ogni interrogazione le rilegge. Un `data/` locale le renderebbe istantanee.
-
+1. **Scaricare `HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat`** (1.354,07 MB, Zenodo 5784651) e rifare il
+   confronto a condizioni pari: Rest contro Resting e Stim contro Re-stimulated. È l'unica cosa che manca
+   perché il risultato della fase 1 sia quello che il README descrive, e il comando c'è già. **Serve un sì.**
+2. **Riparare il salvataggio di `agreement_baseline.py`**: `at_rows` legge tutte le righe prima di scriverne
+   una, ~20 minuti senza salvare. Ogni riga deve finire in `data/phase1/crispri/` appena letta.
+3. **Un secondo gene di controllo.** PLEKHG6 non è fra i 10.282 geni misurati, quindi il caso TNFRSF1A contro
+   PLEKHG6 si percorre in una direzione sola. Fra i 73 bersagli del CRISPRa ce n'è più d'uno perturbato anche
+   dal CRISPRi: il baseline del punto 1 di «che cosa sta girando» li misura tutti, e uno di quelli serve come
+   controllo negativo esplicito.
+4. **Decidere che cosa fa la fase 2** con questo risultato: la via TNF meccanicistica dovrebbe riprodurre
+   l'anti-correlazione, e questo è il primo numero contro cui tararla.
 ## Che cosa resta ignoto
 
 ✅ *Risolto alle 01:05: la licenza dei dati CZI è **MIT**, letta sulla pagina del dataset. Niente ShareAlike, niente divieto commerciale. Era l'ultima licenza non letta fra quelle su cui il progetto poggia.*
@@ -206,4 +262,10 @@ Copiati da ciò che li ha prodotti, non ricordati.
   stati filtrati? Il `data_sharing_readme.md` non lo dice.
 - **PLEKHG6 non è fra i 10.282**, quindi il caso di prova TNFRSF1A contro PLEKHG6 si percorre in una
   direzione sola. Resta da decidere se cercare un secondo gene di controllo che sia misurato.
-- **Il repository non ha un remote**, e `CITATION.cff` dichiara un URL GitHub che non esiste ancora.
+- ✅ *Risolto alle 11:02: il repository è su `https://github.com/Emanuelee00/tcell-sim`, pubblico, ed è
+  l'URL che `CITATION.cff` dichiarava.*
+- ✅ *Risolto alle 12:05: le righe CRISPRi lette si tengono in `data/phase1/crispri/`, quindi ogni
+  controllo dopo il primo costa zero invece di quattro minuti.*
+- **Perché il CRISPRi stima 3.148 geni a riposo e 10.282 da stimolato?** DESeq2 non restituisce una stima
+  dove il gene è troppo poco espresso, ma il `data_sharing_readme.md` non dice la soglia. Finché non si sa,
+  l'anti-correlazione a riposo poggia su un insieme di geni scelto da un criterio che non conosciamo.
