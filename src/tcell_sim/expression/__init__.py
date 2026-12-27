@@ -4,10 +4,13 @@ This is phase 1. It answers one question -- what happens to a T cell's transcrip
 is knocked down -- and it answers it from the genome-scale CRISPRi Perturb-seq of Zhu, Dann et al.
 (Cell 189:6988-7012, 2026), read over HTTP range requests rather than downloaded.
 
-Two modules, two jobs:
+Three modules, three jobs:
 
-- `measured` reads the file: which perturbations exist, what one of them did, and how many genes
-  responded to several of them.
+- `measured` reads the CRISPRi knockdowns: which perturbations exist, what one of them did, and how
+  many genes responded to several of them.
+- `activation` reads the other direction, the CRISPRa of Schmidt and Steinhart et al. 2022, out of a
+  3.1 GB Zenodo archive that is never downloaded. It covers 69 activated genes against 173 cytokine
+  readouts and **is not a transcriptome**: a gene absent from it was not tested, not found unchanged.
 - `baseline` places one perturbation among the others (CLAUDE.md rule 10), because "47 genes
   responded" is a number only once you know what the usual perturbation does.
 
@@ -15,16 +18,22 @@ What this package must never be read as saying is which gene a variant regulates
 eQTL and fine-mapping (CLAUDE.md rule 15). It says what a gene does once something perturbs it.
 """
 
+from tcell_sim.expression.activation import Activation, activated, activation, fetch, readouts
 from tcell_sim.expression.baseline import Standing, standing
 from tcell_sim.expression.measured import DE_STATS_URL, FDR, Effect, effect, perturbations, responders
 
 __all__ = [
     "DE_STATS_URL",
     "FDR",
+    "Activation",
     "Effect",
     "Standing",
+    "activated",
+    "activation",
     "effect",
+    "fetch",
     "perturbations",
+    "readouts",
     "responders",
     "standing",
 ]

@@ -22,12 +22,17 @@ src/tcell_sim/
   core/           the contract between modules: what they exchange, and the provenance
                   label (simulated | learned | measured) every value carries   [phase 5]
   expression/     gene perturbed in, expression change out, read from MEASURED data:
-                  measured.py reads GSE314342 over range requests, baseline.py places
-                  one perturbation among the others (rule 10)
+                  measured.py reads the CRISPRi of GSE314342 over range requests,
+                  activation.py the CRISPRa of GSE190604 out of a 3.1 GB zip that is
+                  never downloaded, baseline.py places one perturbation among the
+                  others (rule 10)
   signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
   metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
   results/        writing and reading results as Parquet, every row carrying its
                   provenance. table.py writes THE file ms-contradictions reads
+  resuming.py     a long read that survives being killed: each step written and closed
+                  before the next is asked, and a failure told apart from an absence.
+                  Copied from ms-contradictions' src/ms_drylab/resuming.py
 models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
