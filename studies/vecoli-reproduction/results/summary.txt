@@ -1,0 +1,7 @@
+schmidt        Pearson r = 0.7332  n = 2131  (Pearson r: 0.73)
+wisniewski     Pearson r = 0.5999  n = 2124  (Pearson r: 0.60)
+
+elapsed      5303 s = 88.4 min   (2.37x their CI's 2240 s)
+peak memory  4.01 GiB, measured on runParca (of 14 tasks)
+             4.73 GiB if every task overlapping at the worst moment held its own peak at once
+failures     none: 14 tasks COMPLETED, all exit 0

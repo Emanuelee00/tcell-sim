@@ -142,3 +142,23 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Una sessione CPU di Colab creata il 2026-12-27 offre: 13.286.932 kB di MemTotal (circa 13,3 GB) con 12.352.372 kB disponibili, 2 CPU, 116 GB liberi su /content, Python 3.13.18, OpenJDK 21.0.13.1, e uv 0.13.17. Presenti gcc, make, git; nextflow assente. uv 0.13.17 e sotto 0.14.0, quindi non conosce Python 3.14.11 che vEcoli pinna: va aggiornato con uv self update prima di qualunque installazione. Anche parca_options.cpus di two_generations.json vale 3 e va abbassato a 2, perche Nextflow confronta la richiesta con i core della macchina e fa fallire il task.
 - **Source:** https://colab.research.google.com
 - **Matters:** Colab ha piu memoria di questa macchina (13,3 GB contro 8,73) e meno core (2 contro 18), quindi conviene per i lavori limitati dalla RAM come la ParCa. Le due correzioni vanno fatte entrambe prima di partire, o il run fallisce dopo minuti di installazione.
+
+## 2026-12-27 · vEcoli riprodotto: Pearson contro i due proteomi pubblicati
+- **Value:** Schmidt 2015 r = 0,7332 su n = 2131 proteine; Wisniewski 2014 r = 0,5999 su n = 2124. Su log10(conteggi+1), conteggi medi di monomero. Ricalcolati dai punti del grafico, non letti dal titolo arrotondato (0.73 e 0.60), che coincidono.
+- **Source:** studies/vecoli-reproduction/results/summary.txt
+- **Matters:** E' il risultato pubblicato che chiude la fase 0: l'architettura di vEcoli gira e sa dire da sola quando e' corretta. Autorizza a riusarne la struttura, non i parametri.
+
+## 2026-12-27 · vEcoli two_generations: 88,4 minuti su 2 core
+- **Value:** 5303 s dal primo task sottomesso all'ultimo completato, su VM Colab CPU 2 core / 12,35 GB. 2,37x i 2240 s (37 min 20 s) della loro CI su 3 core / 7 GB. Le 8 analisi costano 168 s in tutto, il 3%: il resto e' ParCa (1823,8 s) piu' quattro simulazioni.
+- **Source:** studies/vecoli-reproduction/results/nextflow_trace.csv
+- **Matters:** Dice quanto costa davvero rifare questa prova, e che il collo di bottiglia non e' l'analisi ma la ParCa.
+
+## 2026-12-27 · La memoria vera di vEcoli e' meta' di quella temuta
+- **Value:** Picco 4,01 GiB su runParca, il piu' affamato dei 14 task. 4,73 GiB sommando i picchi dei task sovrapposti nel momento peggiore (limite superiore). Contro 8,73 GiB della macchina locale.
+- **Source:** studies/vecoli-reproduction/results/summary.txt
+- **Matters:** La RAM non era il motivo per spostare il lavoro: la macchina locale ce l'aveva. Il vincolo vero e' che Nextflow confronta la memoria DICHIARATA da un task con quella TOTALE della macchina e fallisce prima di partire. Sono due domande separate: quanto dichiara, e quanto usa.
+
+## 2026-12-27 · Nextflow non scrive il trace CSV, e il suo report non e' JSON valido
+- **Value:** Il file trace--<experiment>--<data>.csv esiste solo con -with-trace. Gli stessi campi (realtime, peak_rss, exit, status, start, complete) sono in <experiment>_report.html, in un window.data incorporato, che pero' contiene lo script di shell del task con le virgolette protette alla maniera JavaScript (\\') e va riparato prima di json.loads.
+- **Source:** studies/vecoli-reproduction/read_run.py
+- **Matters:** Chi cerca il trace CSV che la documentazione nomina non lo trova e crede che il run non abbia misurato nulla. I numeri ci sono, in un altro file e in un formato rotto.

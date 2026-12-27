@@ -3,7 +3,12 @@
 **Questo è ciò che chiude la fase 0.** Non è lavoro sul simulatore: è la prova che l'architettura che vogliamo
 riusare gira davvero su questa macchina, e che chi l'ha scritta sa dire quando è corretta.
 
-Aperto il 27 dicembre 2026. Stato: **in corso**, l'ambiente si sta installando.
+Aperto il 27 dicembre 2026. Stato: **chiuso lo stesso giorno**, il run è andato a termine.
+Il risultato è in [results.md](results.md); questo file resta com'era scritto **prima** di vederlo.
+
+> Due cose sono andate diversamente da come questo protocollo le prevedeva: il run è girato su una VM
+> Colab e non sulla macchina locale, e il file `trace--*.csv` non esiste. Tutte e due sono spiegate in
+> `results.md`, non qui: un protocollo che si riscrive dopo il risultato non è più un protocollo.
 
 ## Perché non il test del README
 

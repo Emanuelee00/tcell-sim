@@ -1,19 +1,20 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **03:15**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
 ## In una riga
 
-La fase 0 è a un passo dalla chiusura, e **la fase 1 ha già dato il suo primo risultato vero** — con un
-percorso ai dati che costa un minuto invece di 160 GB.
+**La fase 0 è chiusa**: vEcoli ha riprodotto il suo risultato pubblicato, r = 0,7332 contro Schmidt 2015.
+E **la fase 1 ha già dato il suo primo risultato vero** — con un percorso ai dati che costa un minuto
+invece di 160 GB.
 
 ## Lo stato delle fasi
 
 | | Stato | Che cosa la chiude |
 |---|---|---|
-| **0** fondamenta | 🔄 **in corso** | il run di vEcoli `two_generations`, vedi sotto |
+| **0** fondamenta | ✅ **chiusa** il 27/12 alle 02:33 | [`studies/vecoli-reproduction/results.md`](studies/vecoli-reproduction/results.md) |
 | **1** `expression/` | 🟡 **dati in mano, modulo non scritto** | il lettore funziona; manca il modulo |
 | **2** `signalling/` | ⬜️ non iniziata | Reactome è utilizzabile (CC0) |
 | **3** `metabolism/` | ⬜️ non iniziata | Human-GEM, **non** Recon3D |
@@ -21,22 +22,36 @@ percorso ai dati che costa un minuto invece di 160 GB.
 
 ## Che cosa sta girando adesso
 
-**Il run di riproduzione di vEcoli.** Avviato alle 00:32, criteri in
-[`studies/vecoli-reproduction/protocol.md`](studies/vecoli-reproduction/protocol.md).
+**Niente.** Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle
+03:10: non consuma più. Gli snapshot scaricati restano in `data/vecoli-colab/` (non committati).
 
-```bash
-cd ~/projects/vecoli
-export PATH="$HOME/.local/bin:$PATH"
-uv run --env-file .env runscripts/workflow.py --config configs/two_generations.json
-```
+⚠️ `colab sessions` mostra **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
+questo progetto. **Non è stata toccata**, secondo la regola delle sessioni condivise. Se non serve a nessuno,
+consuma: va chiesto al proprietario.
 
-- Log: `/tmp/claude-1000/s/341761764585/scratchpad/vecoli-run.log` — **in `/tmp`, quindi si perde al riavvio.**
-- Alle 00:54: `runParca` ✔, `createVariants` ✔, generazione 1 ✔, **generazione 2 in corso**, analisi iniziate.
-- In CI lo stesso workflow impiega **37 min 20 s** su 3 core e 7 GB.
+## Come è chiusa la fase 0
 
-**Quando finisce**, i quattro numeri da registrare nel compendio sono nel protocollo: i Pearson contro Schmidt
-2015 e Wisniewski 2014, il tempo, il picco di memoria vero (campo `peak_rss` nel `trace--*.csv` che Nextflow
-scrive, finora 8 GB contro 8,73 è un calcolo e non una misura), e che cosa è fallito se fallisce.
+Il run di vEcoli `configs/two_generations.json` è andato a termine su una VM Colab CPU (2 core, 12,35 GB),
+**14 task su 14 COMPLETED, uscita 0**. I quattro numeri che il protocollo chiedeva:
+
+| | |
+|---|---|
+| Pearson contro **Schmidt 2015** | **0,7332** su n = 2131 proteine |
+| Pearson contro **Wisniewski 2014** | **0,5999** su n = 2124 proteine |
+| Tempo | **5303 s = 88,4 min**, 2,37× i 37 min 20 s della loro CI |
+| Picco di memoria | **4,01 GiB** (`runParca`); 4,73 GiB sommando i task sovrapposti |
+| Fallimenti | nessuno |
+
+I coefficienti sono **ricalcolati dai punti** del grafico da
+[`studies/vecoli-reproduction/read_run.py`](studies/vecoli-reproduction/read_run.py), non letti dal titolo
+arrotondato — e arrotondano esattamente allo 0.73 e 0.60 che vEcoli stampa. Il grafico, le 14 righe del trace
+e il log sono committati in `studies/vecoli-reproduction/results/`; la VM non esiste più, la ricetta che la
+ricostruisce è `setup_colab.sh` nella stessa cartella.
+
+**Il numero che contraddice una nostra decisione**: il picco vero è 4,73 GiB contro gli 8,73 GiB della
+macchina locale. La RAM non era il motivo per spostare il lavoro su Colab — il carico sì, e il fatto che
+Nextflow confronta la memoria **dichiarata** (8 GB nel default) con quella **totale** della macchina e
+fallisce prima di partire, senza guardare quanto il task userà davvero. Due domande separate.
 
 ## Il primo risultato della fase 1
 
@@ -84,15 +99,15 @@ Copiati da ciò che li ha prodotti, non ricordati.
 | bucket CZI | **1.843,7 GB** in 57 oggetti |
 | vEcoli | clone **407 MB** con `--filter=blob:none` (1,43 GB senza), **576** pacchetti, Python **3.14.11** |
 | questa macchina | **8,73 GiB** di RAM, 18 core, nessuna GPU, 794 GB liberi |
+| vEcoli `two_generations` | **5303 s** su 2 core; picco **4,01 GiB**, 4,73 GiB sovrapposti; r 0,7332 e 0,5999 |
+| VM Colab CPU | **12,35 GB** di RAM, 2 core, 116 GB liberi, Python 3.13.18, uv 0.13.17 da aggiornare |
 
 ## Che cosa deve fare la prossima sessione, in ordine
 
-1. **Chiudere la fase 0**: leggere il log del run, registrare i quattro numeri in
-   `studies/vecoli-reproduction/`, aggiungere i Pearson al quaderno.
-2. **Scrivere `src/tcell_sim/expression/`**, ora che la regola 9 lo permette. Il contenuto c'è già: il modulo
+1. **Scrivere `src/tcell_sim/expression/`**, ora che la regola 9 lo permette. Il contenuto c'è già: il modulo
    avvolge `scripts/data/perturbation_effect.py` e scrive un Parquet — **quello è il file che ms-contradictions
    leggerà**, ed è l'unico punto di contatto fra i due progetti.
-3. **Decidere se mettere in cache le annotazioni**: leggere le `obs` del file remoto costa ~35 s ogni volta, e
+2. **Decidere se mettere in cache le annotazioni**: leggere le `obs` del file remoto costa ~35 s ogni volta, e
    ogni interrogazione le rilegge. Un `data/` locale le renderebbe istantanee.
 
 ## Che cosa resta ignoto
