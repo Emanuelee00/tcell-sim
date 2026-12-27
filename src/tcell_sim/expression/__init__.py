@@ -13,6 +13,8 @@ Three modules, three jobs:
   readouts and **is not a transcriptome**: a gene absent from it was not tested, not found unchanged.
 - `archive` pulls one large member out of that same Zenodo archive a chunk at a time, resuming,
   for the two matrices that are too big to hold in memory.
+- `recomputed` redoes the CRISPRa differential expression here, the way the authors' script did
+  it, but on every gene instead of the 173 their `features =` argument kept.
 - `baseline` places one perturbation among the others (CLAUDE.md rule 10), because "47 genes
   responded" is a number only once you know what the usual perturbation does.
 
@@ -24,12 +26,14 @@ from tcell_sim.expression.activation import Activation, activated, activation, f
 from tcell_sim.expression.archive import Member, download, locate
 from tcell_sim.expression.baseline import Standing, standing
 from tcell_sim.expression.measured import DE_STATS_URL, FDR, Effect, effect, perturbations, responders
+from tcell_sim.expression.recomputed import Marker, markers
 
 __all__ = [
     "DE_STATS_URL",
     "FDR",
     "Activation",
     "Effect",
+    "Marker",
     "Member",
     "Standing",
     "activated",
@@ -38,6 +42,7 @@ __all__ = [
     "effect",
     "fetch",
     "locate",
+    "markers",
     "perturbations",
     "readouts",
     "responders",
