@@ -40,7 +40,7 @@ scrive, finora 8 GB contro 8,73 è un calcolo e non una misura), e che cosa è f
 
 ## Il primo risultato della fase 1
 
-Misurato il 2026-12-27 con `scripts/perturbation_effect.py`, **senza scaricare niente**:
+Misurato il 2026-12-27 con `scripts/data/perturbation_effect.py`, **senza scaricare niente**:
 
 ```
 TNFRSF1A spento, condizione Rest
@@ -90,7 +90,7 @@ Copiati da ciò che li ha prodotti, non ricordati.
 1. **Chiudere la fase 0**: leggere il log del run, registrare i quattro numeri in
    `studies/vecoli-reproduction/`, aggiungere i Pearson al quaderno.
 2. **Scrivere `src/tcell_sim/expression/`**, ora che la regola 9 lo permette. Il contenuto c'è già: il modulo
-   avvolge `scripts/perturbation_effect.py` e scrive un Parquet — **quello è il file che ms-contradictions
+   avvolge `scripts/data/perturbation_effect.py` e scrive un Parquet — **quello è il file che ms-contradictions
    leggerà**, ed è l'unico punto di contatto fra i due progetti.
 3. **Decidere se mettere in cache le annotazioni**: leggere le `obs` del file remoto costa ~35 s ogni volta, e
    ogni interrogazione le rilegge. Un `data/` locale le renderebbe istantanee.

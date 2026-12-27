@@ -21,7 +21,21 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+
+def _project_root() -> Path:
+    """The nearest folder above this script holding pyproject.toml.
+
+    Walked, not counted: this script used to assume it sat exactly one level under the root, and grouping
+    scripts/ into sub-folders broke that silently -- it went looking for the notebook inside scripts/.
+    """
+    here = Path(__file__).resolve()
+    for folder in here.parents:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    return here.parent.parent
+
+
+ROOT = _project_root()
 SPAN = re.compile(r"`([^`\n]+)`")
 MAKE = re.compile(r"^make ([a-z][\w-]*)")
 TARGET = re.compile(r"^([a-z][\w-]*):", re.M)

@@ -2,7 +2,7 @@ import io
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "checks"))
 
 from check_environments import VECOLI_PACKAGES, Probe, our_python, report, vecoli  # noqa: E402
 

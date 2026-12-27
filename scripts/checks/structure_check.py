@@ -258,10 +258,23 @@ def check(root: Path, lines_limit: int = LINES_AIM * 2, depth_max: int = DEPTH_M
     return sorted(found, key=lambda f: ({"FAIL": 0, "note": 1, "waived": 2}[f[0]], f[1], f[2]))
 
 
+def _project_root() -> Path:
+    """The nearest folder above this script holding pyproject.toml.
+
+    Walked, not counted: this script used to assume it sat exactly one level under the root, and grouping
+    scripts/ into sub-folders broke that silently -- it went looking for the notebook inside scripts/.
+    """
+    here = Path(__file__).resolve()
+    for folder in here.parents:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    return here.parent.parent
+
+
 def main() -> None:
     """Print every broken rule and exit 1 when a hard limit is broken."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--root", type=Path, default=_project_root())
     parser.add_argument("--strict", action="store_true", help="fail on a missed aim too")
     parser.add_argument(
         "--depth",

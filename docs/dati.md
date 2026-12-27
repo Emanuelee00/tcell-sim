@@ -33,7 +33,7 @@ da questo repository; le altre due no, e la differenza è segnata.
 **La colonna di GSE314342 si rifà in un minuto**, ed è il modo in cui è stata ottenuta:
 
 ```bash
-uv run python scripts/gene_in_library.py \
+uv run python scripts/data/gene_in_library.py \
   --source "https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM9393nnn/GSM9393828/suppl/GSM9393828_CD4i_R1L01_D1_Rest_sample_filtered_feature_bc_matrix.h5" \
   --gene TNFRSF1A --gene PLEKHG6 --gene PLEKHG5
 ```
@@ -41,7 +41,7 @@ uv run python scripts/gene_in_library.py \
 Il file dichiara **27.272** feature `CRISPR Guide Capture` e **18.130** feature `Gene Expression`.
 
 **Le altre due colonne non sono state rifatte qui.** Vengono da una ricerca che ha scaricato e contato i file,
-e sono credibili, ma `scripts/gene_in_library.py` legge solo `.h5` in formato 10x, mentre GSE190604 e GSE119450
+e sono credibili, ma `scripts/data/gene_in_library.py` legge solo `.h5` in formato 10x, mentre GSE190604 e GSE119450
 distribuiscono matrici `.mtx.gz` con le chiamate delle guide in un file a parte. Rifarle richiederebbe un
 lettore che oggi non serve: si scriverà quando quei dataset entreranno davvero nella fase 1.
 

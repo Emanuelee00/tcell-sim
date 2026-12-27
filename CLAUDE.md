@@ -30,12 +30,17 @@ src/tcell_sim/
 models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
-scripts/          the deterministic work of rule 8, and the repository's own checks:
-                  gene_in_library.py   is a gene perturbed, or only measured, in a 10x .h5
-                                       on GEO, read over range requests, never downloaded
-                  check_environments.py  what this machine can run now (`make env`)
-                  structure_check.py (`make structure`), rules_check.py (`make rules`),
-                  findings.py, which writes and checks the notebook (`make findings`)
+scripts/          the deterministic work of rule 8, in three groups by what each serves
+  data/           what a public dataset says, read without downloading it:
+                  gene_in_library.py (is a gene perturbed, or only measured, in a 10x .h5
+                  on GEO) and perturbation_effect.py (what one CRISPRi knockdown did to
+                  every measured gene, one 82 KB row out of a 16.79 GB file)
+  colab/          running work on a rented machine when this one is too small:
+                  colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
+                  every two minutes, colab_drive_snapshot.py joins the two on the VM
+  checks/         the repository checking itself: structure_check.py (`make structure`),
+                  rules_check.py (`make rules`), findings.py (`make findings`) and
+                  check_environments.py, what this machine can run now (`make env`)
 studies/          one folder per reproduction: its protocol, its code, its results together.
                   vecoli-reproduction/ is the one that closes phase 0
 tests/            mirrors src/tcell_sim/ and scripts/
@@ -108,7 +113,7 @@ Python module, a Rust `mod`, a JS module), and "public" as what it lets others c
   with its own `package.json`. Rust, if it ever arrives: `rust/` with its own `Cargo.toml`.
 - No import cycles. Imports at the top of the file.
 - **The rules above are checked by a command, not by memory**: `make structure` (and `make check`) runs
-  `scripts/structure_check.py`. A rule broken on purpose is waived **in that script**, with its reason, never
+  `scripts/checks/structure_check.py`. A rule broken on purpose is waived **in that script**, with its reason, never
   silenced.
 
 ## Working rules
@@ -177,7 +182,7 @@ Python module, a Rust `mod`, a JS module), and "public" as what it lets others c
 
 ## Tools
 
-- **What the project establishes is written down** in `docs/findings.md`, by `scripts/findings.py add`, never by
+- **What the project establishes is written down** in `docs/findings.md`, by `scripts/checks/findings.py add`, never by
   hand: a result, a value, a verdict, a dataset's terms, a command that failed and why -- anything this project
   would otherwise work out twice. Read it at the start of a session; `make check` verifies every source still
   resolves. **A number is copied from the thing that produced it, never restated from memory or from a summary**,

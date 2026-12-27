@@ -23,7 +23,21 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+
+def _project_root() -> Path:
+    """The nearest folder above this script holding pyproject.toml.
+
+    Walked, not counted: this script used to assume it sat exactly one level under the root, and grouping
+    scripts/ into sub-folders broke that silently -- it went looking for the notebook inside scripts/.
+    """
+    here = Path(__file__).resolve()
+    for folder in here.parents:
+        if (folder / "pyproject.toml").is_file():
+            return folder
+    return here.parent.parent
+
+
+ROOT = _project_root()
 HEAD = re.compile(r"^## (\d{4}-\d{2}-\d{2}) · (.+)$")
 FIELD = re.compile(r"^- \*\*(Value|Source|Matters):\*\* (.+)$")
 # What counts as a source besides a path in the repository. Add this project's own kinds here.

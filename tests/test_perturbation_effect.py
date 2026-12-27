@@ -8,7 +8,7 @@ import h5py
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "data"))
 
 from perturbation_effect import Effect, effect, main, perturbations, report  # noqa: E402
 
