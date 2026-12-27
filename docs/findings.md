@@ -177,3 +177,8 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** 47 geni significativi al 10% FDR nel CRISPRi (TNFRSF1A spento, Rest) contro i 173 geni letti nel CRISPRa per TNFRSF1A: intersezione VUOTA. Il CRISPRa precalcolato copre solo le citochine (GO:0005125); i 47 del CRISPRi sono recettori e componenti NF-kB, non citochine secrete.
 - **Source:** data/phase1/tnfrsf1a_rest.parquet
 - **Matters:** Il criterio di chiusura della fase 1 nel README chiede che il verdetto regga su entrambi i dataset. Sulle tabelle gia' calcolate quel confronto NON si puo' fare. Serve una decisione.
+
+## 2026-12-27 · TNFRSF1A batte il baseline: 47 geni contro una mediana di 2
+- **Value:** TNFRSF1A spento, condizione Rest: 47 geni rispondono al 10% FDR. Contro 200 altre perturbazioni estratte a caso nella stessa condizione (seed 0): mediana 2,0 geni, percentile 93,0, cioe' 23,5 volte la mediana. Letto dal file remoto GWCD4i.DE_stats.h5ad, 201 righe da 82 KB, ~19 minuti.
+- **Source:** data/phase1/baseline.log
+- **Matters:** E' il confronto con il baseline semplice che la regola 10 richiede, e TNFRSF1A lo supera: la sua perturbazione non e' una perturbazione qualunque. Senza questo numero, '47 geni' non significava niente.
