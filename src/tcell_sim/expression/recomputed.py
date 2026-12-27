@@ -182,6 +182,12 @@ def cohorts(path: Path, gene: str) -> tuple[np.ndarray, np.ndarray]:
         raise KeyError(f"no guide in this experiment targeted {gene}")
     perturbed = np.flatnonzero(codes == levels.index(gene) + 1)
     control = np.flatnonzero(codes == levels.index(CONTROL) + 1)
+    if perturbed.size == 0:
+        # Four of the 74 levels -- HELZ2, IRX4, PRDM1, TCF7 -- have no cell left after the authors'
+        # filtering, which is why their published table covers 69 genes and not 73. A level is a
+        # label the library carried, not evidence that anything was measured, and returning an empty
+        # cohort here would read downstream as a gene with no effect.
+        raise KeyError(f"{gene} is a level of this experiment but no cell carrying its guides survived")
     return perturbed, control
 
 

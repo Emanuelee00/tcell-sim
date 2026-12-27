@@ -202,3 +202,28 @@ def test_the_whole_round_trip_finds_the_gene_that_moved(seurat) -> None:
     assert by_name["AAA"].log_fc > 0
     assert by_name["BBB"].log_fc < 0
     assert by_name["CCC"].log_fc == pytest.approx(0.0)
+
+
+def test_cohorts_refuses_a_level_whose_cells_all_got_filtered_out(tmp_path) -> None:
+    """Four of the real object's 74 levels have no cell left; an empty cohort must not read as zero
+    effect."""
+    import h5py
+    from scipy import sparse
+
+    from tcell_sim.expression.recomputed import cohorts
+
+    dense = np.array([[1.0, 2.0, 0.0]])
+    matrix = sparse.csc_matrix(dense)
+    path = tmp_path / "empty.h5Seurat"
+    with h5py.File(path, "w") as handle:
+        data = handle.create_group("assays/SCT/data")
+        data.attrs["dims"] = np.array(dense.shape, dtype=np.int32)
+        data.create_dataset("data", data=matrix.data.astype(np.float64))
+        data.create_dataset("indices", data=matrix.indices.astype(np.int32))
+        data.create_dataset("indptr", data=matrix.indptr.astype(np.int32))
+        handle.create_dataset("assays/SCT/features", data=np.array([b"AAA"], dtype="S3"))
+        column = handle.create_group("meta.data/gene")
+        column.create_dataset("levels", data=np.array([b"GONE", b"NO-TARGET"], dtype="S9"))
+        column.create_dataset("values", data=np.array([2, 2, 2], dtype=np.int32))
+    with pytest.raises(KeyError, match="no cell carrying its guides survived"):
+        cohorts(path, "GONE")
