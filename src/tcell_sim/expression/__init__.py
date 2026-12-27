@@ -11,6 +11,8 @@ Three modules, three jobs:
 - `activation` reads the other direction, the CRISPRa of Schmidt and Steinhart et al. 2022, out of a
   3.1 GB Zenodo archive that is never downloaded. It covers 69 activated genes against 173 cytokine
   readouts and **is not a transcriptome**: a gene absent from it was not tested, not found unchanged.
+- `archive` pulls one large member out of that same Zenodo archive a chunk at a time, resuming,
+  for the two matrices that are too big to hold in memory.
 - `baseline` places one perturbation among the others (CLAUDE.md rule 10), because "47 genes
   responded" is a number only once you know what the usual perturbation does.
 
@@ -19,6 +21,7 @@ eQTL and fine-mapping (CLAUDE.md rule 15). It says what a gene does once somethi
 """
 
 from tcell_sim.expression.activation import Activation, activated, activation, fetch, readouts
+from tcell_sim.expression.archive import Member, download, locate
 from tcell_sim.expression.baseline import Standing, standing
 from tcell_sim.expression.measured import DE_STATS_URL, FDR, Effect, effect, perturbations, responders
 
@@ -27,11 +30,14 @@ __all__ = [
     "FDR",
     "Activation",
     "Effect",
+    "Member",
     "Standing",
     "activated",
     "activation",
+    "download",
     "effect",
     "fetch",
+    "locate",
     "perturbations",
     "readouts",
     "responders",

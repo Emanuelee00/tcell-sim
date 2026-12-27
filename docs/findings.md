@@ -187,3 +187,23 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** 87 delle 173 letture del CRISPRa sono misurate anche nel CRISPRi. Correlazione di Pearson fra i log2FC: Rest -0,1384 (40/87 stessa direzione, 46%), Stim8hr +0,1668 (47/87, 54%), Stim48hr -0,1362 (36/87, 41%). Nessuna delle 12 citochine significative nel CRISPRa ha FDR < 1 nel CRISPRi in condizione stimolata.
 - **Source:** data/crispra/DE_NT-vs-sgRNA_cytokine-genes_re-stim.txt
 - **Matters:** Chiude la strada economica: il confronto a due direzioni su TNFRSF1A NON si puo' fare sulle citochine. Non e' una contraddizione fra i due esperimenti, e' assenza di potenza statistica: le citochine sono poco espresse e il CRISPRi non le chiama. Restano solo scaricare 1,3 GB o cambiare il criterio.
+
+## 2026-12-27 · Le due matrici CRISPRa pesano 1.413,38 MB e 1.354,07 MB, non 1,30 GB
+- **Value:** Perturb-seq/data/HuTcellsCRISPRaPerturbSeq_Re-stimulated.h5Seurat: 1.413,38 MB non compressi, 1.364,11 MB deflated. _Resting.h5Seurat: 1.354,07 MB non compressi, 1.314,08 MB deflated. Il numero riportato il 27/12/2026 alle 04:40 (1,30 GB e 1,29 GB) era la dimensione compressa letta in GiB: giusto, ma non e lo spazio che il file occupa sul disco.
+- **Source:** scripts/data/activation_matrix.py
+- **Matters:** La regola 12 chiede nome, fonte e dimensione prima di scaricare: la dimensione da dire e quella non compressa, perche e quella che resta sul disco.
+
+## 2026-12-27 · Il CRISPRa e ricalcolabile sull'intero trascrittoma: l'oggetto porta guida e condizione per cellula
+- **Value:** Lo script degli autori (Perturb-seq/R/11_cytokine-pseudobulk-DE-re-stim.R, nello stesso archivio) legge meta.data$gene (il gene bersaglio della guida, NO-TARGET per i controlli) e meta.data$crispr (perturbed / NT), e chiama FindMarkers sull'assay SCT con features = cytokines+granzimi, logfc.threshold = 0, min.pct = 0. Tolto l'argomento features la stessa chiamata e trascrittomica: la limitazione alle 173 citochine sta nello script, non nei dati.
+- **Source:** https://zenodo.org/records/5784651
+- **Matters:** Dice che il download da 1,41 GB non e sprecato: la tabella pubblicata e un sottoinsieme scelto, e l'oggetto contiene quello che serve per rifare il confronto su tutti i geni.
+
+## 2026-12-27 · Il p_val_adj del CRISPRa e Bonferroni su tutti i geni dell'oggetto, non sui 173 testati
+- **Value:** FindMarkers di Seurat corregge p_val per il numero di feature dell'oggetto (nrow), non per il numero di feature passate in features=. Quindi il p_val_adj della tabella pubblicata e p_val moltiplicato per l'intero trascrittoma rilevato, mentre solo 181 readout erano in prova.
+- **Source:** https://zenodo.org/records/5784651
+- **Matters:** Rende il confronto con l'FDR 0,10 del CRISPRi ancora meno diretto di quanto detto finora: una soglia e un BH su 10.282 geni, l'altra un Bonferroni su un trascrittoma intero.
+
+## 2026-12-27 · Il moltiplicatore di Bonferroni del CRISPRa e 23.384, misurato sulla tabella stessa
+- **Value:** Su tutte e 679 le righe con p_val_adj < 1, il rapporto p_val_adj / p_val vale esattamente 23384, senza una sola eccezione. Quindi l'oggetto Seurat ristimolato ha 23.384 feature rilevate, e la correzione non ha niente a che vedere con i 181 readout messi in prova.
+- **Source:** https://zenodo.org/records/5784651
+- **Matters:** E il numero di geni del trascrittoma CRISPRa, che serve per confrontarlo con i 10.282 geni del CRISPRi, e conferma per misura (non per memoria di come funziona FindMarkers) che la correzione e su tutto l'oggetto.

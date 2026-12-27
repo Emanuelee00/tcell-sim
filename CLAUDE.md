@@ -24,8 +24,9 @@ src/tcell_sim/
   expression/     gene perturbed in, expression change out, read from MEASURED data:
                   measured.py reads the CRISPRi of GSE314342 over range requests,
                   activation.py the CRISPRa of GSE190604 out of a 3.1 GB zip that is
-                  never downloaded, baseline.py places one perturbation among the
-                  others (rule 10)
+                  never downloaded whole, archive.py pulls one large member of that zip
+                  a chunk at a time and resumes (rule 14), baseline.py places one
+                  perturbation among the others (rule 10)
   signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
   metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
   results/        writing and reading results as Parquet, every row carrying its
@@ -37,10 +38,12 @@ models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
 scripts/          the deterministic work of rule 8, in three groups by what each serves
-  data/           what a public dataset says, read without downloading it:
-                  gene_in_library.py (is a gene perturbed, or only measured, in a 10x .h5
-                  on GEO) and perturbation_effect.py, the command line over
-                  src/tcell_sim/expression/ -- the reading itself lives in the package
+  data/           what a public dataset says, read without downloading it where that is
+                  possible: gene_in_library.py (is a gene perturbed, or only measured, in
+                  a 10x .h5 on GEO), perturbation_effect.py, the command line over
+                  src/tcell_sim/expression/ -- the reading itself lives in the package --
+                  and activation_matrix.py, which fetches the one file that cannot be read
+                  in pieces, resuming, after saying its name, source and size (rule 12)
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
