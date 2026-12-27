@@ -232,3 +232,13 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Il CRISPRa disponibile e misurato su cellule *ristimolate*; l'anti-correlazione compare contro il CRISPRi *a riposo*, cioe l'accoppiamento che non combacia. L'accoppiamento che combacia (CRISPRi stimolato contro CRISPRa ristimolato) non da nulla: +0,0647 e -0,0137. Il confronto a condizioni pari richiede il secondo oggetto dell'archivio, HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat, 1.354,07 MB non compressi (1.314,08 MB deflated), zenodo.org/records/5784651, che non e stato scaricato.
 - **Source:** scripts/data/direction_agreement.py
 - **Matters:** E il modo onesto di riportare il risultato: il numero regge ai controlli fatti, ma il controllo piu importante -- stessa condizione in tutti e due gli esperimenti -- non e stato fatto.
+
+## 2026-12-27 · Quattro dei 74 livelli del CRISPRa non hanno nemmeno una cellula, ed e per questo che i geni sono 69
+- **Value:** HELZ2, IRX4, PRDM1 e TCF7 compaiono fra i livelli di meta.data$gene ma zero cellule li portano dopo il filtraggio degli autori. 74 livelli meno NO-TARGET meno questi quattro fa 69, che e esattamente il numero di geni della tabella pubblicata. La coorte piu piccola che resta e EOMES con 102 cellule.
+- **Source:** src/tcell_sim/expression/recomputed.py
+- **Matters:** Un livello e un'etichetta che la libreria portava, non la prova che qualcosa sia stato misurato: restituire una coorte vuota si legge a valle come un gene senza effetto.
+
+## 2026-12-27 · I geni perturbati da entrambi gli esperimenti sono 62
+- **Value:** Dei 73 geni bersaglio del CRISPRa (74 livelli meno NO-TARGET), 62 compaiono anche fra le 33.983 perturbazioni del CRISPRi nella condizione Rest. Quattro dei 73 non hanno cellule, quindi i geni davvero confrontabili sono al massimo 58.
+- **Source:** scripts/data/agreement_baseline.py
+- **Matters:** E la dimensione del campione su cui poggia la regola 10 per l'accordo fra le due direzioni: senza, -0,31 non si puo collocare.

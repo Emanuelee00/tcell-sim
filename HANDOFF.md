@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **13:05**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **15:30**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -22,29 +22,31 @@ invece di 160 GB.
 
 ## Che cosa sta girando adesso
 
-**Il baseline della regola 10 sull'accordo** (`scripts/data/agreement_baseline.py`), partito alle 12:36:
+**Il baseline della regola 10 sull'accordo** (`scripts/data/agreement_baseline.py`). Alle 15:30 aveva
+misurato **35 geni su 62**, e scrive una riga per gene prima di chiedere il successivo.
 
 ```bash
 cd ~/projects/tcell-sim
-uv run python scripts/data/agreement_baseline.py --gene TNFRSF1A \
+uv run python -u scripts/data/agreement_baseline.py --gene TNFRSF1A \
     --progress data/phase1/agreement_baseline.csv
 ```
 
-Misura l'accordo fra le due direzioni per **ogni gene che il CRISPRa ha bersagliato e che il CRISPRi ha
-perturbato**, e poi dice dove sta TNFRSF1A fra gli altri. Scrive una riga per gene prima di chiedere il
-successivo e riprende da quello che un run ucciso ha lasciato: si rilancia lo stesso comando.
+**Si puo uccidere in qualunque momento**: `data/phase1/agreement_baseline.csv.partial` tiene i geni gia
+misurati e `.csv.progress` quelli gia chiesti. Rilanciando lo stesso comando riparte da li e non rilegge
+nulla. Il nome finale `agreement_baseline.csv` compare solo a sweep finito.
 
-⚠️ **Difetto noto di questo comando**, da sistemare: `at_rows` legge tutte le righe CRISPRi in un colpo solo
-prima che la prima riga venga scritta, e quelle letture costano ~5,7 s ciascuna per due layer, cioè una
-ventina di minuti **senza salvare niente**. Viola la regola dei due minuti nella sua prima metà. La soluzione
-è scrivere ogni riga nella cache `data/phase1/crispri/` man mano che viene letta.
+Quello che si vede finora, su 35 geni: gli altri stanno fra circa **-0,12 e +0,34**, con la maggior parte
+intorno a **-0,05**. TNFRSF1A sta a **-0,3123**. Se la coda tiene, e il piu negativo o quasi, ma **il numero
+non e ancora misurato e non va riportato finche lo sweep non finisce**.
 
-Il download della matrice CRISPRa ristimolata è finito alle 11:24: **1.413.380.644 byte, CRC-32 corretto,
-1188 s**. Il comando che lo rifà, e che riprende da dove sta se muore, è
-`uv run python scripts/data/activation_matrix.py --condition re-stimulated`.
+Il download della matrice CRISPRa ristimolata e finito alle 11:24: **1.413.380.644 byte, CRC-32 corretto,
+1188 s**.
 
-⚠️ `colab sessions` mostrava **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
+⚠️ `colab sessions` mostrava **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non e di
 questo progetto. **Non toccata.** Se non serve a nessuno, consuma.
+
+La memoria di Obscura e stata liberata alle 15:25: **1.435 MB**. I suoi strumenti MCP sono scollegati; per
+riaverli serve `/mcp` dell'utente. Per leggere una pagina basta `obscura fetch <indirizzo> --dump text`.
 
 ## La decisione che bloccava la fase 1, e come è stata presa
 
