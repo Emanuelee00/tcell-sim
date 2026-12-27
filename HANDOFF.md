@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **04:25**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **11:20**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -15,14 +15,26 @@ invece di 160 GB.
 | | Stato | Che cosa la chiude |
 |---|---|---|
 | **0** fondamenta | ✅ **chiusa** il 27/12 alle 02:33 | [`studies/vecoli-reproduction/results.md`](studies/vecoli-reproduction/results.md) |
-| **1** `expression/` | 🔄 **modulo scritto, serve il confronto CRISPRa** | il verdetto su TNFRSF1A deve reggere anche su GSE190604 |
+| **1** `expression/` | 🔄 **CRISPRi fatto, CRISPRa in ricalcolo** | il verdetto su TNFRSF1A deve reggere anche su GSE190604 |
 | **2** `signalling/` | ⬜️ non iniziata | Reactome è utilizzabile (CC0) |
 | **3** `metabolism/` | ⬜️ non iniziata | Human-GEM, **non** Recon3D |
 | **4** vista 3D | ⬜️ non iniziata | |
 
 ## Che cosa sta girando adesso
 
-**Niente sta girando.** Il baseline su TNFRSF1A, secondo tentativo, è finito:
+**Il download della matrice CRISPRa ristimolata**, partito alle 11:05:
+
+```bash
+cd ~/projects/tcell-sim
+uv run python scripts/data/activation_matrix.py --condition re-stimulated
+```
+
+Scrive `data/phase1/HuTcellsCRISPRaPerturbSeq_Re-stimulated.h5Seurat.raw.partial` e riprende da dove sta
+(`src/tcell_sim/expression/archive.py`): se muore, **si rilancia lo stesso comando** e richiede solo i byte
+che mancano. Il nome finale compare solo quando il CRC-32 dell'archivio torna. Circa 1.364 MB da prendere
+a ~55 MB/min: una ventina di minuti.
+
+Il baseline su TNFRSF1A, secondo tentativo, è finito prima:
 
 ```bash
 cd ~/projects/tcell-sim
@@ -44,7 +56,7 @@ Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è 
 ⚠️ `colab sessions` mostra **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
 questo progetto. **Non toccata.** Se non serve a nessuno, consuma.
 
-## ⛔ La decisione che blocca la fase 1
+## La decisione che bloccava la fase 1, e come è stata presa
 
 Il README dice che la fase 1 si chiude quando *«il verdetto su TNFRSF1A regge il confronto con entrambi i
 dataset, CRISPRi e CRISPRa»*. **Quel confronto non si può fare con i dati già calcolati, e ora è misurato.**
@@ -73,15 +85,23 @@ due esperimenti: è assenza di potenza.** Nessuna delle 12 citochine significati
 > attivato e l'avevo preso per accordo: quel −0,611 ha **FDR nan**, cioè nessuna stima utilizzabile. Corretta
 > la condizione e guardati tutti e 87 i geni invece di una manciata scelta bene, l'accordo sparisce.
 
-Restano due strade:
+Le due strade erano: ricalcolare la DE su tutto il trascrittoma dal CRISPRa, oppure cambiare il criterio nel
+README. **Presa la prima**, alle 11:05 del 27/12, su «continua» dell'utente dopo che nome, fonte e dimensione
+erano stati detti (regola 12).
 
-1. **Calcolare la DE su tutto il trascrittoma dal CRISPRa.** `HuTcellsCRISPRaPerturbSeq_Re-stimulated.h5Seurat`
-   **1,30 GB compressi** dentro lo zip Zenodo, `..._Resting.h5Seurat` **1,29 GB**. Sono HDF5 ma sono membri
-   *deflated*: un membro compresso non si legge a pezzi, va preso intero. **Serve il tuo permesso (regola 12).**
-   È l'unica strada che può davvero chiudere la fase 1 come il README la descrive.
-2. **Cambiare il criterio nel README**, dicendo che il confronto a due dataset non è possibile sui dati
-   pubblicati e perché, e chiudere la fase 1 su quello che c'è: il risultato CRISPRi, che **batte il baseline
-   di 23,5 volte**, con il CRISPRa come conferma qualitativa su IFNG e nulla più.
+Prima di scaricare un byte è stato letto, per nulla, lo script degli autori dentro lo stesso archivio
+(`Perturb-seq/R/11_cytokine-pseudobulk-DE-re-stim.R`): legge `meta.data$gene` (il bersaglio della guida,
+`NO-TARGET` per i controlli) e `meta.data$crispr` (`perturbed` / `NT`), e chiama `FindMarkers` sull'assay SCT
+con `features = ` citochine e granzimi, `logfc.threshold = 0`, `min.pct = 0`. **La limitazione alle 173
+citochine sta in quell'argomento, non nei dati.** Tolto l'argomento, la stessa chiamata è trascrittomica.
+Questo dice che il download non è sprecato, e lo dice prima di farlo.
+
+Due numeri corretti nel farlo:
+
+- i membri sono **1.413,38 MB** e **1.354,07 MB non compressi** (1.364,11 e 1.314,08 deflated), non gli
+  «1,30 GB» che avevo detto: quello era il compresso letto in GiB;
+- il moltiplicatore di Bonferroni della tabella pubblicata è **esattamente 23.384** su tutte e 679 le righe
+  con q < 1, quindi quell'oggetto ha **23.384 feature** contro i **10.282 geni** del CRISPRi.
 
 ## Come è chiusa la fase 0
 

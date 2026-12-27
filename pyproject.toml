@@ -16,6 +16,7 @@ dependencies = [
     "fsspec[http]>=2026.9.0",
     "h5py>=3.16.0",
     "pyarrow>=18",
+    "scipy>=1.18.1",
 ]
 
 [dependency-groups]
