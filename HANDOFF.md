@@ -1,6 +1,6 @@
 # Dove sta il lavoro
 
-Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **03:15**. Vale solo oggi: invecchia apposta.
+Scritto il **27 dicembre 2026, 01:00**, aggiornato alle **03:35**. Vale solo oggi: invecchia apposta.
 Le tre scritture del progetto non si sovrappongono — [`docs/findings.md`](docs/findings.md) tiene ciò che è
 stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo file dove sta il lavoro adesso.
 
@@ -15,14 +15,27 @@ invece di 160 GB.
 | | Stato | Che cosa la chiude |
 |---|---|---|
 | **0** fondamenta | ✅ **chiusa** il 27/12 alle 02:33 | [`studies/vecoli-reproduction/results.md`](studies/vecoli-reproduction/results.md) |
-| **1** `expression/` | 🟡 **dati in mano, modulo non scritto** | il lettore funziona; manca il modulo |
+| **1** `expression/` | 🔄 **modulo scritto, serve il confronto CRISPRa** | il verdetto su TNFRSF1A deve reggere anche su GSE190604 |
 | **2** `signalling/` | ⬜️ non iniziata | Reactome è utilizzabile (CC0) |
 | **3** `metabolism/` | ⬜️ non iniziata | Human-GEM, **non** Recon3D |
 | **4** vista 3D | ⬜️ non iniziata | |
 
 ## Che cosa sta girando adesso
 
-**Niente.** Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle
+**Il baseline vero su TNFRSF1A**, avviato alle 03:19 sulla macchina locale, contro il file remoto da 16,79 GB:
+
+```bash
+cd ~/projects/tcell-sim
+uv run python scripts/data/perturbation_effect.py --gene TNFRSF1A --condition Rest \
+    --baseline --sample 200 --seed 0 --out data/phase1/tnfrsf1a_rest.parquet
+```
+
+- Log: `data/phase1/tnfrsf1a_rest.log` (nel repository, non in `/tmp`, quindi sopravvive a un riavvio).
+- **Il Parquet è già scritto**: 47 righe, 3514 byte. Quello è il risultato; il baseline è il confronto.
+- Legge 200 righe da 82 KB una alla volta. Se muore a metà, le richieste fatte sono perse: non c'è ancora
+  ripresa incrementale. È in `TECH_DEBT.md`.
+
+Il ciclo di salvataggio ogni 2 minuti è fermo, e la sessione Colab `vecoli` è stata spenta alle
 03:10: non consuma più. Gli snapshot scaricati restano in `data/vecoli-colab/` (non committati).
 
 ⚠️ `colab sessions` mostra **una sessione GPU T4 orfana** (`gpu-t4-s-ft-ass1a0-22w0ki2qqc6z6`) che non è di
@@ -102,11 +115,24 @@ Copiati da ciò che li ha prodotti, non ricordati.
 | vEcoli `two_generations` | **5303 s** su 2 core; picco **4,01 GiB**, 4,73 GiB sovrapposti; r 0,7332 e 0,5999 |
 | VM Colab CPU | **12,35 GB** di RAM, 2 core, 116 GB liberi, Python 3.13.18, uv 0.13.17 da aggiornare |
 
+## Che cosa è stato fatto in questa sessione (dalle 01:00)
+
+1. **Fase 0 chiusa**: vEcoli riprodotto su Colab, i quattro numeri registrati, la VM spenta.
+2. **`src/tcell_sim/expression/`** scritto: `measured.py` (il lettore, spostato da `scripts/`) e
+   `baseline.py` (il confronto che la regola 10 richiede).
+3. **`src/tcell_sim/results/`** scritto: il Parquet con la provenienza su ogni riga — **il file che
+   ms-contradictions leggerà**, ed è l'unico punto di contatto fra i due progetti. Già prodotto una volta.
+4. **I test rispecchiano l'albero del sorgente**, e il `sys.path` che ognuno si portava dietro è in
+   `tests/conftest.py`, che risale fino a `pyproject.toml`. 101 test.
+5. **Il toolbox ha ricevuto la correzione** della radice del progetto, in forma generica, e `toolbox_sync.py`
+   dice che le tre copie sono identiche. **Committato ma NON ancora pushato**: serve il via libera.
+
 ## Che cosa deve fare la prossima sessione, in ordine
 
-1. **Scrivere `src/tcell_sim/expression/`**, ora che la regola 9 lo permette. Il contenuto c'è già: il modulo
-   avvolge `scripts/data/perturbation_effect.py` e scrive un Parquet — **quello è il file che ms-contradictions
-   leggerà**, ed è l'unico punto di contatto fra i due progetti.
+1. **Chiudere la fase 1**, che secondo il README chiede che il verdetto su TNFRSF1A regga su **entrambi** i
+   dataset. Oggi regge su uno solo, GSE314342 (CRISPRi). Manca GSE190604 (CRISPRa, CC-BY-4.0, matrici
+   `.mtx.gz` da 950 MB + Zenodo 3,05 GB): **nessuno dei due è stato scaricato, e non va scaricato senza
+   chiedere.** Prima serve capire se esistono statistiche DE già calcolate, come per GSE314342.
 2. **Decidere se mettere in cache le annotazioni**: leggere le `obs` del file remoto costa ~35 s ogni volta, e
    ogni interrogazione le rilegge. Un `data/` locale le renderebbe istantanee.
 
