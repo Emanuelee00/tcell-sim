@@ -151,7 +151,7 @@ def test_placing_counts_the_genes_this_one_is_more_negative_than() -> None:
 def test_a_gene_in_the_middle_is_not_at_the_edge() -> None:
     from tcell_sim.expression.agreement import placing
 
-    found = {name: _stub(name, value) for name, value in zip("ABCDE", [-0.4, -0.2, 0.0, 0.2, 0.4])}
+    found = {name: _stub(name, value) for name, value in zip("ABCDE", [-0.4, -0.2, 0.0, 0.2, 0.4], strict=True)}
     place = placing("C", "Rest", found)
     assert place.percentile == pytest.approx(50.0)
     assert place.pearson == pytest.approx(0.0)
