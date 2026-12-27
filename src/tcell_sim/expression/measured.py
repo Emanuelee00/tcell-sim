@@ -11,6 +11,7 @@ Measured 2026-12-27 on this machine: the whole answer for one gene costs about a
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -105,13 +106,19 @@ def effect(gene: str, condition: str, url: str = DE_STATS_URL, fdr: float = FDR)
     return [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
 
 
-def at_rows(rows: dict[str, int], url: str = DE_STATS_URL, fdr: float = FDR) -> dict[str, list[Effect]]:
-    """Read several perturbations' rows in one pass over the file.
+def at_rows(rows: dict[str, int], url: str = DE_STATS_URL, fdr: float = FDR) -> Iterator[tuple[str, list[Effect]]]:
+    """Read several perturbations' rows in one pass over the file, yielding each as it arrives.
 
     `effect` opens the file, decodes the 33,983 perturbation labels in `.obs` to find one row, and
     closes it again: about four minutes, almost all of it the decoding. Asking for twenty genes that
     way costs eighty. This asks for the rows by index instead, with `perturbations` paying the
     decoding once.
+
+    **A generator, and not a dict, on purpose.** The first version returned every row at once, and a
+    single `FSTimeoutError` on the fifty-somethingth row threw away twenty minutes of reading that
+    had never touched the disk. Yielding lets the caller write each row before the next is asked,
+    which is what rule 14 requires, and lets a caller decide for itself whether a refused read ends
+    the walk or is noted and retried later.
 
     Args:
         rows: A label of the caller's choosing mapped to the row index to read, as `perturbations`
@@ -120,13 +127,14 @@ def at_rows(rows: dict[str, int], url: str = DE_STATS_URL, fdr: float = FDR) -> 
         fdr: Keep only genes at or below this adjusted p-value. Above 1 keeps every gene that has a
             usable estimate.
 
-    Returns:
-        Each label mapped to that row's effects, strongest absolute fold change first.
+    Yields:
+        Each label with that row's effects, strongest absolute fold change first, in the order the
+        labels were given.
 
     Raises:
-        OSError: If the file cannot be opened or read.
+        OSError: If the file cannot be opened, or a row cannot be read. The rows already yielded
+            stand.
     """
-    found: dict[str, list[Effect]] = {}
     with _open(url) as f:
         measured = _category(f["var"]["gene_name"])
         log_fc_layer = f["layers"]["log_fc"]
@@ -136,8 +144,7 @@ def at_rows(rows: dict[str, int], url: str = DE_STATS_URL, fdr: float = FDR) -> 
             adj_p = adj_p_layer[row, :]
             keep = np.where((adj_p <= fdr) & np.isfinite(log_fc))[0]
             keep = keep[np.argsort(-np.abs(log_fc[keep]))]
-            found[label] = [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
-    return found
+            yield label, [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
 
 
 def _open(url: str):

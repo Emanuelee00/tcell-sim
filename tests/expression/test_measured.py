@@ -104,3 +104,29 @@ def test_responders_asks_a_failed_row_again(de_stats, tmp_path):
     out = tmp_path / "counts.csv"
     note(out, [], "0", failed=True)
     assert responders([0], url=de_stats(), progress=out)[0] == 3
+
+
+def test_at_rows_yields_each_row_before_reading_the_next(de_stats):
+    """A generator and not a dict: one refused read must not throw away the rows already read."""
+    from tcell_sim.expression.measured import at_rows, perturbations
+
+    url = de_stats()
+    index = perturbations(url)
+    wanted = {f"{gene}/{condition}": row for (gene, condition), row in list(index.items())[:2]}
+    stream = at_rows(wanted, url=url, fdr=1.1)
+    seen = [label for label, _ in (next(stream), next(stream))]
+    assert seen == list(wanted)
+    with pytest.raises(StopIteration):
+        next(stream)
+
+
+def test_at_rows_gives_the_same_numbers_as_effect(de_stats):
+    """The cheap path and the expensive one must not disagree, or there would be two truths."""
+    from tcell_sim.expression.measured import at_rows, effect, perturbations
+
+    url = de_stats()
+    index = perturbations(url)
+    (gene, condition), row = next(iter(index.items()))
+    one = dict(at_rows({gene: row}, url=url, fdr=1.1))[gene]
+    other = effect(gene, condition, url=url, fdr=1.1)
+    assert [(e.gene, e.log_fc, e.adj_p_value) for e in one] == [(e.gene, e.log_fc, e.adj_p_value) for e in other]
