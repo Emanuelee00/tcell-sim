@@ -1,1 +1,1 @@
-"""A hybrid simulator of one human T cell: known rules, a learned part, results in Parquet."""
+"""A hybrid simulator of one human cell type, the T cell: known rules, a learned part, a 3D view."""

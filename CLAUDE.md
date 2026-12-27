@@ -21,29 +21,32 @@ Checks before every commit: `make check`. `make` alone lists the commands.
 src/tcell_sim/
   core/           the contract between modules: what they exchange, and the provenance
                   label (simulated | learned | measured) every value carries   [phase 5]
-  expression/     gene perturbed in, expression change out. First from MEASURED data
-                  (GSE314342 CRISPRi and GSE190604 CRISPRa, both on primary human T
-                  cells); a learned model only for the cases the data do not cover  [phase 1]
+  expression/     gene perturbed in, expression change out, read from MEASURED data:
+                  measured.py reads GSE314342 over range requests, baseline.py places
+                  one perturbation among the others (rule 10)
   signalling/     the TNF pathway, mechanistic, reading SBML                     [phase 2]
   metabolism/     the T cell's metabolism, mechanistic                           [phase 3]
-  results/        writing and reading results as Parquet                         [phase 1]
+  results/        writing and reading results as Parquet, every row carrying its
+                  provenance. table.py writes THE file ms-contradictions reads
 models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
 scripts/          the deterministic work of rule 8, in three groups by what each serves
   data/           what a public dataset says, read without downloading it:
                   gene_in_library.py (is a gene perturbed, or only measured, in a 10x .h5
-                  on GEO) and perturbation_effect.py (what one CRISPRi knockdown did to
-                  every measured gene, one 82 KB row out of a 16.79 GB file)
+                  on GEO) and perturbation_effect.py, the command line over
+                  src/tcell_sim/expression/ -- the reading itself lives in the package
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
   checks/         the repository checking itself: structure_check.py (`make structure`),
                   rules_check.py (`make rules`), findings.py (`make findings`) and
                   check_environments.py, what this machine can run now (`make env`)
-studies/          one folder per reproduction: its protocol, its code, its results together.
-                  vecoli-reproduction/ is the one that closes phase 0
-tests/            mirrors src/tcell_sim/ and scripts/
+studies/          one folder per reproduction: its protocol, its code, its results
+                  together. vecoli-reproduction/ closed phase 0 on 27/12/2026
+tests/            mirrors src/tcell_sim/ and scripts/: expression/, results/,
+                  scripts/<group>/, studies/. conftest.py holds the one .h5ad builder
+                  every test uses, and puts the script folders on the path once
 docs/             prose only, in Italian: findings.md (what has been established, with its
                   source), dati.md (every dataset with its licence, size and link),
                   vecoli-note.md (what vEcoli's architecture is, and what to take from it)

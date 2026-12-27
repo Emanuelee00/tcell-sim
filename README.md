@@ -38,8 +38,8 @@ Le regole per intero, e la mappa delle cartelle, stanno in [`CLAUDE.md`](CLAUDE.
 
 | Fase | Cosa si costruisce | Verifica per chiudere |
 |---|---|---|
-| **0. Fondamenta** | Ambiente per vEcoli, repository con le regole, dataset verificati | Riprodurre un risultato pubblicato di vEcoli |
-| 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | Il verdetto su TNFRSF1A regge il confronto con entrambi i dataset, CRISPRi e CRISPRa |
+| ✅ **0. Fondamenta** | Ambiente per vEcoli, repository con le regole, dataset verificati | **Chiusa il 27/12/2026**: vEcoli riproduce Schmidt 2015 con r = 0,7332 ([risultato](studies/vecoli-reproduction/results.md)) |
+| 🔄 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | Il verdetto su TNFRSF1A regge il confronto con entrambi i dataset, CRISPRi e CRISPRa |
 | 2. Via di segnale | Via TNF, meccanicistica, con parametri tarati | Riproduce risposte nel tempo note dalla letteratura |
 | 3. Metabolismo | Modello metabolico adattato alla cellula T | Consumi e produzioni coerenti con valori misurati |
 | 4. Vista 3D | Visualizzatore web che legge i risultati | Ogni colore o posizione deriva da una colonna dei risultati |

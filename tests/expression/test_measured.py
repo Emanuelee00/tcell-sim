@@ -1,0 +1,76 @@
+"""The perturbation reader, against .h5ad files this test builds. Never the network (rule 7).
+
+The fixture builder lives in `tests/conftest.py`, because the command-line tests need the same one.
+"""
+
+import numpy as np
+import pytest
+
+from tcell_sim.expression import effect, perturbations, responders
+
+
+def test_every_perturbation_is_found_with_its_row(de_stats):
+    index = perturbations(de_stats())
+    assert index[("TNFRSF1A", "Rest")] == 0
+    assert index[("GATA3", "Rest")] == 2
+    assert len(index) == 3
+
+
+def test_only_genes_under_the_threshold_come_back(de_stats):
+    found = effect("TNFRSF1A", "Rest", url=de_stats())
+    assert [e.gene for e in found] == ["TNFRSF1A", "TNFAIP3", "BIRC3"]
+    assert "QUIET" not in [e.gene for e in found]
+
+
+def test_the_strongest_change_comes_first(de_stats):
+    found = effect("TNFRSF1A", "Rest", url=de_stats())
+    sizes = [abs(e.log_fc) for e in found]
+    assert sizes == sorted(sizes, reverse=True)
+
+
+def test_a_strong_change_upwards_outranks_a_weak_one_downwards(de_stats):
+    # Ordering is by absolute size: a gene that doubles matters as much as one that halves.
+    log_fc = np.zeros((3, 4))
+    log_fc[0] = [-0.2, +3.0, -0.5, 0.0]
+    adj_p = np.ones((3, 4))
+    adj_p[0] = [0.01, 0.01, 0.01, 0.9]
+    path = de_stats(log_fc=log_fc, adj_p=adj_p)
+    assert [e.gene for e in effect("TNFRSF1A", "Rest", url=path)][0] == "TNFAIP3"
+
+
+def test_the_perturbed_gene_is_kept_in_its_own_result(de_stats):
+    # Its knockdown is the evidence the guide worked; dropping it would hide a failed perturbation.
+    found = effect("TNFRSF1A", "Rest", url=de_stats())
+    assert any(e.gene == "TNFRSF1A" for e in found)
+
+
+def test_a_gene_that_was_never_perturbed_raises(de_stats):
+    with pytest.raises(KeyError, match="PLEKHG6"):
+        effect("PLEKHG6", "Rest", url=de_stats())
+
+
+def test_the_wrong_condition_raises_too(de_stats):
+    with pytest.raises(KeyError, match="Stim48hr"):
+        effect("TNFRSF1A", "Stim48hr", url=de_stats())
+
+
+def test_the_threshold_is_obeyed(de_stats):
+    path = de_stats()
+    assert len(effect("TNFRSF1A", "Rest", url=path, fdr=1e-20)) == 1
+    assert len(effect("TNFRSF1A", "Rest", url=path, fdr=1.0)) == 4
+
+
+def test_responders_counts_without_returning_the_genes(de_stats):
+    # The baseline needs hundreds of these counts and none of the gene names.
+    path = de_stats()
+    assert responders([0, 2], url=path) == {0: 3, 2: 0}
+
+
+def test_responders_obeys_the_same_threshold(de_stats):
+    path = de_stats()
+    assert responders([0], url=path, fdr=1e-20) == {0: 1}
+    assert responders([0], url=path, fdr=1.0) == {0: 4}
+
+
+def test_responders_asked_for_nothing_returns_nothing(de_stats):
+    assert responders([], url=de_stats()) == {}

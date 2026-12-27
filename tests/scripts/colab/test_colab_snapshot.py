@@ -2,12 +2,9 @@
 
 import io
 import os
-import sys
 import tarfile
 import time
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "colab"))
 
 from colab_snapshot import MAX_FILE, main, pack, produced, report  # noqa: E402
 

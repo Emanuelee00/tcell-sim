@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """What one CRISPRi perturbation did to every measured gene, read without downloading the file.
 
 The genome-scale Perturb-seq DE results (`GWCD4i.DE_stats.h5ad`, 16.79 GB) hold one row per
@@ -12,8 +11,6 @@ Measured 2026-12-27 on this machine: the whole answer for one gene costs about a
 
 from __future__ import annotations
 
-import argparse
-import sys
 from dataclasses import dataclass
 
 import fsspec
@@ -105,33 +102,6 @@ def effect(gene: str, condition: str, url: str = DE_STATS_URL, fdr: float = FDR)
     return [Effect(str(measured[j]), float(log_fc[j]), float(adj_p[j])) for j in keep]
 
 
-def report(gene: str, effects: list[Effect], out=None) -> int:
-    """Print the effects as a table, and say whether the perturbation itself worked.
-
-    Args:
-        gene: The perturbed gene, so its own knockdown can be named.
-        effects: What `effect` returned.
-        out: Where to write; stdout when left out. Bound here and not in the signature, because a default
-            evaluated at import time keeps writing to the stdout of that moment and ignores redirection.
-
-    Returns:
-        0 if the perturbed gene was itself significantly knocked down, 1 otherwise: a perturbation that did not
-        take hold is not a result, and the exit code says so without anyone having to read the table.
-    """
-    out = sys.stdout if out is None else out
-    on_target = next((e for e in effects if e.gene == gene), None)
-    print(f"  {'gene':<14} {'log2FC':>8}  {'FDR':>9}", file=out)
-    for e in effects:
-        mark = "  <- on target" if e is on_target else ""
-        print(f"  {e.gene:<14} {e.log_fc:+8.3f}  {e.adj_p_value:9.2e}{mark}", file=out)
-    print(f"\n{len(effects)} genes at or below the threshold", file=out)
-    if on_target is None:
-        print(f"NO on-target knockdown for {gene}: nothing here can be trusted as its effect", file=out)
-        return 1
-    print(f"on target: {gene} {on_target.log_fc:+.3f}, FDR {on_target.adj_p_value:.2e}", file=out)
-    return 0
-
-
 def _open(url: str):
     """Open a .h5ad over https with range requests, or from disk when it is a path."""
     if url.startswith(("http://", "https://")):
@@ -139,21 +109,30 @@ def _open(url: str):
     return h5py.File(url, "r")
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Command line: the effect of one perturbation in one condition."""
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--gene", required=True, help="the perturbed gene's symbol")
-    parser.add_argument("--condition", default="Rest", help="Rest, Stim8hr or Stim48hr (default: Rest)")
-    parser.add_argument("--url", default=DE_STATS_URL, help="the .h5ad file, local or https")
-    parser.add_argument("--fdr", type=float, default=FDR, help=f"adjusted p-value threshold (default {FDR})")
-    args = parser.parse_args(argv)
-    try:
-        found = effect(args.gene, args.condition, url=args.url, fdr=args.fdr)
-    except KeyError as missing:
-        print(missing.args[0], file=sys.stderr)
-        return 2
-    return report(args.gene, found)
+def responders(rows: list[int], url: str = DE_STATS_URL, fdr: float = FDR) -> dict[int, int]:
+    """How many genes responded to each of several perturbations, by row index.
 
+    This exists for the baseline (CLAUDE.md rule 10), which needs the count for hundreds of
+    perturbations and not the full effect of any of them. It opens the file once and reads two
+    contiguous slabs per row, so the cost is the rows asked for and not the 16.79 GB file.
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+    Args:
+        rows: Row indices, as `perturbations` returns them.
+        url: The .h5ad file, local path or https URL.
+        fdr: Count a gene as responding at or below this adjusted p-value.
+
+    Returns:
+        A mapping from row index to the number of genes at or below the threshold.
+
+    Raises:
+        OSError: If the file cannot be opened or read.
+    """
+    counts = {}
+    with _open(url) as f:
+        log_fc_layer = f["layers"]["log_fc"]
+        adj_p_layer = f["layers"]["adj_p_value"]
+        for row in rows:
+            log_fc = log_fc_layer[row, :]
+            adj_p = adj_p_layer[row, :]
+            counts[row] = int(np.count_nonzero((adj_p <= fdr) & np.isfinite(log_fc)))
+    return counts
