@@ -259,14 +259,17 @@ def check(root: Path, lines_limit: int = LINES_AIM * 2, depth_max: int = DEPTH_M
 
 
 def _project_root() -> Path:
-    """The nearest folder above this script holding pyproject.toml.
+    """The nearest folder above this script that looks like a project root.
 
-    Walked, not counted: this script used to assume it sat exactly one level under the root, and grouping
-    scripts/ into sub-folders broke that silently -- it went looking for the notebook inside scripts/.
+    Walked, not counted. These scripts used to assume they sat exactly one level under the root, and
+    grouping `scripts/` into sub-folders broke that silently: the notebook was looked for inside
+    `scripts/`, and the structure check started at the wrong tree. Several markers and not just
+    `pyproject.toml`, because this script is copied into projects that are not Python.
     """
+    markers = ("pyproject.toml", "package.json", "Cargo.toml", "pubspec.yaml", "go.mod", ".git")
     here = Path(__file__).resolve()
     for folder in here.parents:
-        if (folder / "pyproject.toml").is_file():
+        if any((folder / marker).exists() for marker in markers):
             return folder
     return here.parent.parent
 
