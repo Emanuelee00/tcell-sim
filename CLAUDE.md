@@ -55,11 +55,13 @@ scripts/          the deterministic work of rule 8, in four groups by what each 
                   a condition or to a gene list, and agreement_baseline.py, which places
                   that verdict among every other gene the two experiments share (rule 10)
   audit/          reading a result this project already produced and saying what is
-                  questionable about it, producing no new data: stimulation_power.py
-                  (`make audit`) asks whether a flat comparison is a real zero or a
+                  questionable about it, producing no new data (`make audit`):
+                  stimulation_power.py asks whether a flat comparison is a real zero or a
                   failure to measure, which is the difference between a finding and a
-                  shrug. Separate from data/ because fetching a number and doubting one
-                  are different jobs
+                  shrug, and neighbour_lift.py asks whether one perturbation moved one
+                  readout gene in particular or whether they all do, which is rule 10
+                  pointed at a suspected artifact. Separate from data/ because fetching a
+                  number and doubting one are different jobs
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM

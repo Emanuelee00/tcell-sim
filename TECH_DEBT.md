@@ -59,3 +59,18 @@ serve a qualcos'altro, non prima: oggi ha un solo chiamante.
 Il resto si divide bene per responsabilità: `measured` e `activation` leggono tabelle pubblicate,
 `recomputed` ricalcola, `baseline` e `agreement` giudicano. Se arriva un settimo modulo, quella è
 la linea.
+
+
+## `recompute()` sta in `scripts/data/` e viene importata da `scripts/audit/`
+
+`scripts/audit/neighbour_lift.py` importa `recompute` da `scripts/data/activation_transcriptome.py`
+manipolando `sys.path`. Funziona, ed è meglio che copiarne le venticinque righe di collante — due copie
+da tenere allineate sono un difetto peggiore di un import brutto — ma uno script che ne importa un altro
+è un odore: dice che quel pezzo non è uno script, è una funzione di libreria.
+
+Il posto giusto è `src/tcell_sim/expression/recomputed.py`, dove stanno già `markers`, `features`,
+`cohorts` ed `expression` di cui `recompute` è il collante. **Il motivo per cui non è stato spostato
+subito**: quel modulo arriverebbe a sei funzioni pubbliche contro un obiettivo di cinque, quindi lo
+spostamento va fatto insieme a una divisione per responsabilità, non da solo. Da fare quando
+`expression/` viene toccato per un altro motivo, non prima: oggi sarebbe un rimaneggiamento che non
+serve a nessun risultato.
