@@ -272,3 +272,13 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Sweep su tutti i geni perturbati sia nel CRISPRi (Rest) sia nel CRISPRa (matrice re-stimolata), un Pearson per gene, n = 59 geni. TNFRSF1A: -0,3123. Gli altri 58: mediana -0,0366. TNFRSF1A e piu negativo del 98,3% di loro, distante dalla mediana di +0,2756. Due esecuzioni indipendenti dello stesso comando, il 27 e il 28 dicembre 2026, danno gli stessi numeri.
 - **Source:** run agreement-baseline-restim-2026-12-28
 - **Matters:** E la regola 10 applicata: -0,31 da solo non dice niente finche non si sa cosa danno gli altri geni, e la risposta e che quasi nessuno arriva li. Attenzione pero: questo baseline usa la matrice re-stimolata, cioe l'accoppiamento a condizioni diverse. Il percentile del risultato vero (-0,4847, condizioni pari) e un'altra esecuzione, in corso.
+
+## 2026-12-28 · PLEKHG6 non e perturbato in nessuno dei due esperimenti, e nel CRISPRi non e nemmeno misurato
+- **Value:** CRISPRa (GSE190604): 74 perturbazioni nella matrice a riposo, PLEKHG6 non fra queste; 23.384 feature SCT, PLEKHG6 presente come lettura. CRISPRi (GWCD4i.DE_stats.h5ad): 33.983 coppie gene-condizione perturbate, nessuna e PLEKHG6; 10.282 geni di lettura, PLEKHG6 non fra questi. TNFRSF1A invece c'e in tutti e quattro gli elenchi.
+- **Source:** src/tcell_sim/expression/measured.py
+- **Matters:** Blocca il caso di prova fondante del progetto. Il confronto a due direzioni su PLEKHG6 non si puo fare, e non per come e organizzato il lavoro: il dato non esiste. Qualsiasi piano che preveda 'lo stesso su PLEKHG6' va riscritto, e il verdetto su quale gene del locus rs1800693 sia quello giusto non uscira da questi due esperimenti.
+
+## 2026-12-28 · Attivare TNFRSF1A alza PLEKHG6, ma e il ritratto di un artefatto di prossimita del CRISPRa
+- **Value:** Ricalcolo CRISPRa, TNFRSF1A contro NO-TARGET. Matrice a riposo: PLEKHG6 log2FC +0,0780, q = 7,31e-18, rilevato nel 5,5% delle cellule perturbate contro lo 0,1% dei controlli. Matrice ri-stimolata: +0,0245, q = 0,04, 1,9% contro 0,2%. Per confronto TNFRSF1A stesso: +1,1248 (q 1,59e-160) e +0,7044 (q 2,45e-83).
+- **Source:** scripts/data/activation_transcriptome.py
+- **Matters:** Il numero e vero e la sua lettura ovvia e sbagliata. Il CRISPRa posa un attivatore sul promotore di TNFRSF1A, e PLEKHG6 e un gene confinante sullo stesso locus -- e la premessa stessa di rs1800693. Un attivatore acceso li alza il vicino per prossimita, non per segnale, ed e un artefatto noto della tecnica. Serve quindi come avvertimento, non come prova di accoppiamento: prima di usarlo bisognerebbe un controllo su un gene confinante perturbato altrove.

@@ -81,8 +81,13 @@ percentile** (mediana degli altri −0,0366). Il percentile del −0,4847 è que
 1. Leggere il baseline a condizioni pari quando finisce e scriverne il percentile nel quaderno. **Se
    −0,4847 non è un estremo fra gli altri geni, il risultato della fase 1 va riletto da capo**: vorrebbe
    dire che i due esperimenti si anticorrelano a riposo per costruzione.
-2. Rifare lo stesso su PLEKHG6, l'altro gene del locus rs1800693. È il confronto che il caso di prova
-   chiedeva fin dall'inizio e non è mai stato fatto.
+2. **Decidere che cosa fare del caso di prova**, perché il passo che c'era scritto qui non esiste più.
+   «Rifare lo stesso su PLEKHG6» è **impossibile**: PLEKHG6 non è perturbato in nessuno dei due
+   esperimenti, e nel CRISPRi non è nemmeno fra i 10.282 geni misurati. Quindi *quale* dei due geni del
+   locus rs1800693 sia quello giusto non uscirà da questi dati, comunque li si giri. Le strade aperte:
+   cercare uno screen che perturbi PLEKHG6; appoggiarsi alla genetica (eQTL, colocalizzazione) invece
+   che alla perturbazione; oppure dichiarare che la fase 1 risponde su TNFRSF1A soltanto e cambiare la
+   domanda del progetto. **È una decisione, non un compito.**
 3. Fase 2, `signalling/`: Reactome è CC0 e utilizzabile.
 
 ## Trappole da non ricalpestare
@@ -94,4 +99,8 @@ percentile** (mediana degli altri −0,0366). Il percentile del −0,4847 è que
 - **`ms-contradictions` ha un'altra sessione dentro.** Il 28 dicembre un file scritto lì è finito dentro un
   commit altrui. Non è il repo di questo progetto: non scriverci.
 - Niente attribuzioni a Claude nei commit, nei push, nelle PR.
+- **Un effetto su un gene confinante non è un segnale.** Attivare TNFRSF1A alza PLEKHG6 (log2FC +0,078,
+  q = 7,3 × 10⁻¹⁸, rilevato nel 5,5% delle cellule perturbate contro lo 0,1% dei controlli), e la lettura
+  ovvia è sbagliata: il CRISPRa posa un attivatore sul promotore di TNFRSF1A e PLEKHG6 gli sta accanto sul
+  locus. È prossimità, non biologia, finché un controllo non dice il contrario.
 - `data/` non si committa: dentro ci sono 2,7 GB di matrici, che `make data` riscarica.
