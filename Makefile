@@ -1,7 +1,7 @@
 # The project's commands. `make` alone lists them.
 # Every rule a CLAUDE.md states and a command can decide is checked here, so a rule is never only an intention.
 
-.PHONY: help check lint env structure rules findings test audit data data-size data-clean
+.PHONY: help check lint env structure rules findings test audit data-sets data data-size data-clean
 
 help:  # list the commands
 	@grep -hE '^[a-z][a-z-]*:.*#' $(MAKEFILE_LIST) | sed 's/:.*#/\t/' | expand -t24
@@ -33,6 +33,13 @@ audit:  # ask of the results already on disk what is questionable about them
 	uv run python scripts/audit/neighbour_lift.py --readout PLEKHG6 --of TNFRSF1A \
 	  --progress data/phase1/plekhg6_lift.csv
 	uv run python scripts/audit/agreement_spread.py data/phase1/agreement_baseline_resting.csv
+	uv run python scripts/audit/pathway_enrichment.py data/phase1/agreement_baseline_resting.csv
+
+data-sets:  # the gene sets the audits test against: 296 KB from Reactome, CC0, not committed
+	mkdir -p data/reactome
+	curl -sL -o data/reactome/ReactomePathways.gmt.zip \
+	  https://reactome.org/download/current/ReactomePathways.gmt.zip
+	cd data/reactome && unzip -o -q ReactomePathways.gmt.zip
 
 data:  # fetch the large files a phase needs, resuming; nothing is fetched twice
 	uv run python scripts/data/activation_matrix.py --condition re-stimulated

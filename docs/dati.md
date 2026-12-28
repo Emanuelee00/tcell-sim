@@ -158,3 +158,34 @@ che il piano cita (Brunk et al., Nature Biotechnology 36:272–281, 2018).
 **Decisione: Recon3D esce dal piano della fase 3 e al suo posto c'è Human-GEM**, che fa la stessa cosa con una
 licenza dichiarata. Una licenza non trovata è un blocco, non un permesso. Se un giorno Recon3D servisse davvero,
 si scrive agli autori e si chiede per iscritto: è una domanda, non una ricerca.
+
+---
+
+## Reactome — gli insiemi di geni per via biologica
+
+| | |
+|---|---|
+| file | `ReactomePathways.gmt.zip`, **303.347 byte** compressi, 1.048.701 scompattati |
+| fonte | `https://reactome.org/download/current/ReactomePathways.gmt.zip` |
+| preso il | 28 dicembre 2026 |
+| licenza | **CC0** — dominio pubblico, nessuna condizione |
+| dove sta | `data/reactome/`, **non committato**: si riscarica in due secondi |
+
+Formato GMT standard: una riga per insieme, nome e identificatore stabile, poi i geni. Gli insiemi che
+servono alla fase 1 e che apriranno la fase 2:
+
+| insieme | identificatore | geni |
+|---|---|---|
+| TCR signaling | R-HSA-202403 | 113 |
+| Adaptive Immune System | R-HSA-1280218 | 1.170 |
+| Immune System | R-HSA-168256 | 2.530 |
+
+**Una cosa da sapere prima di usarli**, trovata il 28 dicembre: gli insiemi Reactome **non contengono tutto
+quello che un immunologo chiamerebbe «un gene della cellula T»**. SLA2, TBX21, CD2 e GATA3 non sono in «TCR
+signaling», benché TBX21 e GATA3 siano i regolatori maestri di Th1 e Th2. Un'assenza da un insieme Reactome
+non è un'assenza dalla biologia: è un'assenza da quella particolare annotazione, che ha i suoi criteri.
+
+Questo ha conseguenze pratiche su un test di arricchimento. Dei 59 geni dello sweep della fase 1 solo **5**
+cadono in «TCR signaling», il che lascia pochissima potenza, e il test risulta negativo (p = 0,33) senza che
+questo dica granché in nessuna delle due direzioni. Il dettaglio è in [`findings.md`](findings.md) e lo
+script che lo esegue è `scripts/audit/pathway_enrichment.py`.

@@ -80,13 +80,14 @@ sbagliata.
 
 ## Il prossimo passo, nell'ordine
 
-1. **Un test di arricchimento vero**, che è l'unica cosa che manca al risultato più interessante di oggi.
-   I geni dove le due direzioni si oppongono sono i geni centrali della cellula T — sei degli otto estremi:
-   CD247 (catena ζ del CD3), VAV1 e SLA2 (adattatori del TCR), CD2 (adesione), TBX21 e GATA3 (regolatori
-   maestri di Th1 e Th2). **Ma è una classifica, non un arricchimento**, e `agreement_spread.py` lo dice
-   stampandolo. Per dire «arricchito» serve un insieme di geni definito (Reactome «TCR signaling», CC0) e un
-   test contro di esso. Piccolo, fattibile, e trasformerebbe un'osservazione in una misura. **È anche il
-   primo pezzo utile della fase 2**, perché quella parte da Reactome comunque.
+1. **Niente, sul risultato: è chiuso.** L'ultima cosa aperta era un test di arricchimento, ed è stato
+   fatto. **È negativo**, e corregge un'impressione che avevo avuto io poche ore prima: gli otto geni più
+   anticorrelati *sembravano* il macchinario centrale della cellula T, ma contro gli insiemi Reactome il
+   test dà p = 0,33 (TCR signaling, 5 membri su 59), 0,43 e 0,24. Due motivi, e il secondo conta più del
+   primo: cinque membri sono pochissima potenza, e **gli insiemi Reactome non contengono ciò che stavo
+   guardando** — SLA2, TBX21, CD2 e GATA3 non sono in «TCR signaling». Un'impressione che sceglie il proprio
+   insieme dopo essersi formata non è verificabile da quell'insieme. Resta un'impressione, ed è scritta
+   come tale.
 2. **Decidere che cosa fare del caso di prova**, perché il passo che c'era scritto qui non esiste più.
    «Rifare lo stesso su PLEKHG6» è **impossibile**: PLEKHG6 non è perturbato in nessuno dei due
    esperimenti, e nel CRISPRi non è nemmeno fra i 10.282 geni misurati. Quindi *quale* dei due geni del

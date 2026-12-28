@@ -62,8 +62,11 @@ scripts/          the deterministic work of rule 8, in four groups by what each 
                   readout gene in particular or whether they all do, which is rule 10
                   pointed at a suspected artifact, and agreement_spread.py says what a
                   whole sweep's distribution looks like rather than only where one gene
-                  sits in it, while refusing to call a ranking an enrichment. Separate
-                  from data/ because fetching a number and doubting one are different jobs
+                  sits in it, while refusing to call a ranking an enrichment, and
+                  pathway_enrichment.py is the test that refusal keeps pointing at: a
+                  rank test of a named gene set against a whole sweep, which says "not
+                  supported" and "too few to tell" as different answers. Separate from
+                  data/ because fetching a number and doubting one are different jobs
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
