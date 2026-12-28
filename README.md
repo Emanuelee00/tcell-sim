@@ -9,6 +9,10 @@ muove il trascrittoma nella direzione opposta ad accenderlo: Pearson **−0,4847
 condivisi, con **28 geni su 28** chiamati da entrambi gli esperimenti che si muovono in senso opposto
 (p = 3,73 × 10⁻⁹). Due esperimenti indipendenti, due laboratori, due tecniche contrarie.
 
+**E non è qualcosa che quei due esperimenti facciano a qualunque gene:** rifatto lo stesso calcolo su tutti
+i 59 geni che entrambi perturbano, **nessun altro arriva lì** — la mediana degli altri 58 è −0,0217, e
+TNFRSF1A è il più anticorrelato di tutti.
+
 **E il limite, nella stessa riga del risultato:** l'opposizione c'è **a riposo** e non sotto stimolo, e quello
 zero sotto stimolo è misurato, non mancante — il knockdown funziona in tutte e tre le condizioni e gli intervalli
 al 95% escludono −0,48. Resta una sola spiegazione in piedi, biologica e non dimostrata: il segnale di TNFRSF1A
@@ -49,7 +53,7 @@ Le regole per intero, e la mappa delle cartelle, stanno in [`CLAUDE.md`](CLAUDE.
 | Fase | Cosa si costruisce | Verifica per chiudere |
 |---|---|---|
 | ✅ **0. Fondamenta** | Ambiente per vEcoli, repository con le regole, dataset verificati | **Chiusa il 27/12/2026**: vEcoli riproduce Schmidt 2015 con r = 0,7332 ([risultato](studies/vecoli-reproduction/results.md)) |
-| 🔄 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | **Fatto a condizioni pari**: Pearson −0,4847 (28 geni su 28 di segno opposto, p = 3,73 × 10⁻⁹), e lo stesso numero sotto tutte e tre le restrizioni di lista, quindi non è la lista a produrlo. Manca il suo percentile fra gli altri geni perturbati da entrambi — se non è un estremo, il risultato va riletto da capo |
+| 🔄 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | **Fatto a condizioni pari**: Pearson −0,4847 (28 geni su 28 di segno opposto, p = 3,73 × 10⁻⁹), e lo stesso numero sotto tutte e tre le restrizioni di lista, quindi non è la lista a produrlo. **È il più anticorrelato dei 59 geni che entrambi gli esperimenti perturbano** (mediana degli altri 58: −0,0217) |
 | 2. Via di segnale | Via TNF, meccanicistica, con parametri tarati | Riproduce risposte nel tempo note dalla letteratura |
 | 3. Metabolismo | Modello metabolico adattato alla cellula T | Consumi e produzioni coerenti con valori misurati |
 | 4. Vista 3D | Visualizzatore web che legge i risultati | Ogni colore o posizione deriva da una colonna dei risultati |

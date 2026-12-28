@@ -6,9 +6,10 @@ stabilito e resta vero, [`TECH_DEBT.md`](TECH_DEBT.md) ciò che è rotto, questo
 
 ## In una riga
 
-La fase 1 ha il suo risultato, **ed è più forte di quanto si pensasse**: a condizioni pari le due direzioni
-si oppongono con Pearson **−0,4847**, 28 geni su 28 di segno opposto, p = 3,73 × 10⁻⁹. Il limite dichiarato
-il 27 dicembre è caduto. Al suo posto ce n'è uno nuovo, più preciso e dichiarato: **l'opposizione c'è a
+La fase 1 ha il suo risultato **e il suo controllo**: a condizioni pari le due direzioni si oppongono con
+Pearson **−0,4847**, 28 geni su 28 di segno opposto, p = 3,73 × 10⁻⁹, e su 59 geni perturbati da entrambi
+gli esperimenti **nessun altro arriva lì** (mediana degli altri 58: −0,0217, percentile 100). Il limite
+dichiarato il 27 dicembre è caduto. Al suo posto ce n'è uno nuovo, più preciso e dichiarato: **l'opposizione c'è a
 riposo e non sotto stimolo**, e quello zero è misurato, non mancante.
 
 ## Lo stato delle fasi
@@ -16,7 +17,7 @@ riposo e non sotto stimolo**, e quello zero è misurato, non mancante.
 | | Stato | Che cosa la chiude |
 |---|---|---|
 | **0** fondamenta | ✅ **chiusa** il 27/12 alle 02:33 | [`studies/vecoli-reproduction/results.md`](studies/vecoli-reproduction/results.md) |
-| **1** `expression/` | 🔄 **il risultato c'è; manca il suo percentile** | il baseline a condizioni pari, in corso |
+| **1** `expression/` | ✅ **risultato e regola 10 fatti** | resta la decisione sul caso di prova, punto 2 qui sotto |
 | **2** `signalling/` | ⬜️ non iniziata | Reactome è utilizzabile (CC0) |
 | **3** `metabolism/` | ⬜️ non iniziata | Human-GEM, **non** Recon3D |
 | **4** vista 3D | ⬜️ non iniziata | |
@@ -47,20 +48,21 @@ piedi una sola spiegazione, biologica: il segnale di TNFRSF1A conta a riposo e v
 
 ## Che cosa sta girando adesso
 
-**Il baseline della regola 10 a condizioni pari**:
+**Il controllo sull'artefatto di prossimità** (`scripts/audit/neighbour_lift.py`): misura PLEKHG6 sotto
+tutte e 73 le perturbazioni della matrice a riposo, per sapere se TNFRSF1A lo alza in modo particolare o
+se lo alzano tutte. Scrive una perturbazione alla volta e si può ammazzare; circa dieci minuti.
 
 ```
-uv run python -u scripts/data/agreement_baseline.py --gene TNFRSF1A \
-  --object data/phase1/HuTcellsCRISPRaPerturbSeq_Resting.h5Seurat \
-  --progress data/phase1/agreement_baseline_resting.csv
+uv run python -u scripts/audit/neighbour_lift.py --readout PLEKHG6 --of TNFRSF1A \
+  --progress data/phase1/plekhg6_lift.csv
 ```
 
-Scrive un gene alla volta e si può ammazzare: rilanciare lo stesso comando riprende da dove era.
-Circa un'ora per 62 geni. Quando finisce, il file finale è `agreement_baseline_resting.csv` e i due
-`.partial`/`.progress` spariscono — **adesso succede davvero**, vedi sotto.
+**Già fatti, entrambi i baseline della regola 10:**
 
-Già fatto, sull'accoppiamento spaiato: `agreement_baseline_restim.csv`, 59 geni, TNFRSF1A al **98,3esimo
-percentile** (mediana degli altri −0,0366). Il percentile del −0,4847 è quello che manca.
+| | file | TNFRSF1A | mediana degli altri 58 | percentile |
+|---|---|---|---|---|
+| appaiato (Resting) | `agreement_baseline_resting.csv` | **−0,4847** | −0,0217 | **100,0** |
+| spaiato (Re-stimulated) | `agreement_baseline_restim.csv` | −0,3123 | −0,0366 | 98,3 |
 
 ## Che cosa è stato sistemato oggi, e perché conta
 
@@ -78,9 +80,10 @@ percentile** (mediana degli altri −0,0366). Il percentile del −0,4847 è que
 
 ## Il prossimo passo, nell'ordine
 
-1. Leggere il baseline a condizioni pari quando finisce e scriverne il percentile nel quaderno. **Se
-   −0,4847 non è un estremo fra gli altri geni, il risultato della fase 1 va riletto da capo**: vorrebbe
-   dire che i due esperimenti si anticorrelano a riposo per costruzione.
+1. Leggere il controllo su PLEKHG6 quando finisce. **Se PLEKHG6 si muove sotto molte perturbazioni**, il
+   numero su TNFRSF1A non dice niente e la voce del quaderno va corretta; se si muove quasi solo sotto
+   TNFRSF1A, restano in piedi le due spiegazioni (biologia o prossimità sul locus) e serve un controllo
+   diverso per separarle — un gene confinante perturbato altrove.
 2. **Decidere che cosa fare del caso di prova**, perché il passo che c'era scritto qui non esiste più.
    «Rifare lo stesso su PLEKHG6» è **impossibile**: PLEKHG6 non è perturbato in nessuno dei due
    esperimenti, e nel CRISPRi non è nemmeno fra i 10.282 geni misurati. Quindi *quale* dei due geni del
