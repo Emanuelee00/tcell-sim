@@ -1,12 +1,22 @@
 # tcell-sim
 
 Un simulatore ibrido di **un solo tipo di cellula umana**, la cellula T: un nucleo con regole note, una parte
-appresa dai dati, e una vista 3D guidata dai risultati. Serve a decidere **quale gene muove un locus di rischio
-della sclerosi multipla** — il primo caso di prova è TNFRSF1A contro PLEKHG6, sulla variante rs1800693.
+appresa dai dati, e una vista 3D guidata dai risultati. Serve a capire **che cosa fa in una cellula T un gene
+candidato di un locus di rischio della sclerosi multipla** — il primo è TNFRSF1A, al locus di rs1800693.
 
-**Stato oggi, 26 dicembre 2026: fase 0 di 6.** Non simula ancora niente. Il repository contiene le regole del
-progetto, i controlli automatici, la struttura e i dataset verificati; il primo modulo arriva quando la fase 0 è
-chiusa, cioè quando l'ambiente di vEcoli gira e riproduce un risultato pubblicato.
+**Stato al 28 dicembre 2026: fase 1 di 6, con il suo primo risultato.** Spegnere TNFRSF1A in cellule T a riposo
+muove il trascrittoma nella direzione opposta ad accenderlo: Pearson **−0,4847**, Spearman −0,5441, su 3.104 geni
+condivisi, con **28 geni su 28** chiamati da entrambi gli esperimenti che si muovono in senso opposto
+(p = 3,73 × 10⁻⁹). Due esperimenti indipendenti, due laboratori, due tecniche contrarie.
+
+**E il limite, nella stessa riga del risultato:** l'opposizione c'è **a riposo** e non sotto stimolo, e quello
+zero sotto stimolo è misurato, non mancante — il knockdown funziona in tutte e tre le condizioni e gli intervalli
+al 95% escludono −0,48. Resta una sola spiegazione in piedi, biologica e non dimostrata: il segnale di TNFRSF1A
+conta a riposo e viene coperto quando il recettore delle cellule T è acceso.
+
+**Che cosa questo progetto non deciderà:** se al locus rs1800693 conti TNFRSF1A o PLEKHG6. **PLEKHG6 non è
+perturbato in nessuno dei due esperimenti**, e nel CRISPRi non è nemmeno fra i 10.282 geni misurati. Era il caso
+di prova di partenza; i dati non lo reggono, e sta scritto qui invece che in una nota.
 
 ## Cosa non è
 
@@ -39,7 +49,7 @@ Le regole per intero, e la mappa delle cartelle, stanno in [`CLAUDE.md`](CLAUDE.
 | Fase | Cosa si costruisce | Verifica per chiudere |
 |---|---|---|
 | ✅ **0. Fondamenta** | Ambiente per vEcoli, repository con le regole, dataset verificati | **Chiusa il 27/12/2026**: vEcoli riproduce Schmidt 2015 con r = 0,7332 ([risultato](studies/vecoli-reproduction/results.md)) |
-| 🔄 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | Il verdetto su TNFRSF1A regge il confronto con entrambi i dataset, CRISPRi e CRISPRa. **Il confronto c'è**: spegnere TNFRSF1A a riposo muove il trascrittoma nella direzione opposta ad accenderlo, Pearson −0,3123 su 3.104 geni, −0,4871 sui 304 che il CRISPRa chiama. Resta da farlo a condizioni pari |
+| 🔄 1. Espressione genica | Gene perturbato in ingresso, cambi di espressione in cellule T in uscita, **letti da dati misurati** | **Fatto a condizioni pari**: Pearson −0,4847 (28 geni su 28 di segno opposto, p = 3,73 × 10⁻⁹), e lo stesso numero sotto tutte e tre le restrizioni di lista, quindi non è la lista a produrlo. Manca il suo percentile fra gli altri geni perturbati da entrambi — se non è un estremo, il risultato va riletto da capo |
 | 2. Via di segnale | Via TNF, meccanicistica, con parametri tarati | Riproduce risposte nel tempo note dalla letteratura |
 | 3. Metabolismo | Modello metabolico adattato alla cellula T | Consumi e produzioni coerenti con valori misurati |
 | 4. Vista 3D | Visualizzatore web che legge i risultati | Ogni colore o posizione deriva da una colonna dei risultati |
