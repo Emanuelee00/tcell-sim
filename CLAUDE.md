@@ -40,7 +40,7 @@ src/tcell_sim/
 models/           SBML model files only. No code here.
 viewer/           the TypeScript toolchain root: a browser view that reads Parquet
                   results and never the model itself                             [phase 4]
-scripts/          the deterministic work of rule 8, in three groups by what each serves
+scripts/          the deterministic work of rule 8, in four groups by what each serves
   data/           what a public dataset says, read without downloading it where that is
                   possible: gene_in_library.py (is a gene perturbed, or only measured, in
                   a 10x .h5 on GEO), perturbation_effect.py, the command line over
@@ -49,8 +49,17 @@ scripts/          the deterministic work of rule 8, in three groups by what each
                   in pieces, resuming, after saying its name, source and size (rule 12),
                   activation_transcriptome.py, which recomputes one gene's CRISPRa effect
                   and refuses to be believed until it reproduces the published table, and
-                  direction_agreement.py, the phase-1 verdict with the control that says
-                  whether a correlation belongs to a condition or to a gene list
+                  direction_agreement.py, the phase-1 verdict, which reads the cell
+                  state from the matrix it is given and counts only the condition-matched
+                  comparison, with the control that says whether a correlation belongs to
+                  a condition or to a gene list, and agreement_baseline.py, which places
+                  that verdict among every other gene the two experiments share (rule 10)
+  audit/          reading a result this project already produced and saying what is
+                  questionable about it, producing no new data: stimulation_power.py
+                  (`make audit`) asks whether a flat comparison is a real zero or a
+                  failure to measure, which is the difference between a finding and a
+                  shrug. Separate from data/ because fetching a number and doubting one
+                  are different jobs
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
