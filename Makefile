@@ -1,7 +1,7 @@
 # The project's commands. `make` alone lists them.
 # Every rule a CLAUDE.md states and a command can decide is checked here, so a rule is never only an intention.
 
-.PHONY: help check lint env structure rules findings test data data-size data-clean
+.PHONY: help check lint env structure rules findings test audit data data-size data-clean
 
 help:  # list the commands
 	@grep -hE '^[a-z][a-z-]*:.*#' $(MAKEFILE_LIST) | sed 's/:.*#/\t/' | expand -t24
@@ -27,6 +27,9 @@ findings:  # every entry of the notebook is whole and its source resolves
 
 test:  # the project's own tests
 	uv run pytest -q
+
+audit:  # ask of the results already on disk what is questionable about them
+	uv run python scripts/audit/stimulation_power.py --gene TNFRSF1A
 
 data:  # fetch the large files a phase needs, resuming; nothing is fetched twice
 	uv run python scripts/data/activation_matrix.py --condition re-stimulated
