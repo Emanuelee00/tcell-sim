@@ -252,3 +252,13 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Lo sweep del 28 dicembre 2026 ha misurato 59 geni in circa un'ora, stampato il verdetto e lasciato zero file su disco. resuming.finish() cancella <nome>.partial e <nome>.progress e si fida che il chiamante abbia gia scritto il file finale; agreement_baseline.py non lo faceva. I numeri sono sopravvissuti solo perche erano stati stampati anche a schermo.
 - **Source:** scripts/data/agreement_baseline.py
 - **Matters:** La regola 'solo un lavoro finito porta il nome finale' protegge dal kill a meta, non dal chiamante che dimentica di scrivere: sono due difetti diversi e il secondo e piu subdolo, perche il run sembra riuscito. Corretto con _save() prima di finish() e fissato da due test che provano proprio quell'ordine.
+
+## 2026-12-28 · A condizioni pari le due direzioni si oppongono piu forte, non meno: Pearson -0,4847 a riposo
+- **Value:** CRISPRi (DESeq2, Rest) contro CRISPRa ricontato sulla matrice Resting, TNFRSF1A: Pearson -0,4847, Spearman -0,5441, 3.104 geni condivisi, 28 geni chiamati da entrambi e 28 su 28 di segno opposto, p = 3,73e-09 (binomiale a una coda contro 0,5). L'accoppiamento a condizioni diverse (CRISPRi Rest contro CRISPRa re-stimolato) dava -0,3123 con 7 opposti su 8 e p = 0,0352. Controlli: --restrict common -0,4847 su 3.104 geni, --restrict called -0,4914 su 1.386.
+- **Source:** run direction-agreement-resting-2026-12-28
+- **Matters:** Toglie il limite dichiarato il 27 dicembre, cioe che l'unico accoppiamento che concordava era quello sbagliato. Far combaciare lo stato cellulare rafforza il segnale invece di scioglierlo, e le tre restrizioni danno lo stesso numero, quindi non e la lista di geni a produrlo.
+
+## 2026-12-28 · Le due direzioni si oppongono solo a riposo: sotto stimolo i confronti appaiati sono piatti
+- **Value:** Tutti e sei i confronti, CRISPRa ricontato per matrice contro CRISPRi per condizione, Pearson. Matrice Resting: Rest -0,4847 (appaiato), Stim8hr +0,0594, Stim48hr +0,0043. Matrice Re-stimulated: Rest -0,3123, Stim8hr +0,0647 (appaiato), Stim48hr -0,0137 (appaiato). I due confronti appaiati sotto stimolo sono entrambi indistinguibili da zero.
+- **Source:** run direction-agreement-both-objects-2026-12-28
+- **Matters:** E il limite vero del risultato della fase 1, e va detto prima che lo dica un revisore: l'esperimento mostra l'opposizione fra le due direzioni a riposo e non la mostra sotto stimolo. Due spiegazioni restano aperte, biologia (il segnale di TNFRSF1A conta a riposo e viene coperto dal TCR) o potenza statistica (il CRISPRi stima 3.148 geni su 10.282 a riposo e tutti e 10.282 da stimolato).
