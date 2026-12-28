@@ -48,21 +48,21 @@ piedi una sola spiegazione, biologica: il segnale di TNFRSF1A conta a riposo e v
 
 ## Che cosa sta girando adesso
 
-**Il controllo sull'artefatto di prossimità** (`scripts/audit/neighbour_lift.py`): misura PLEKHG6 sotto
-tutte e 73 le perturbazioni della matrice a riposo, per sapere se TNFRSF1A lo alza in modo particolare o
-se lo alzano tutte. Scrive una perturbazione alla volta e si può ammazzare; circa dieci minuti.
+**Niente.** Tutto quello che era in esecuzione è finito e i risultati sono su disco. `make audit` rifà i
+tre controlli in pochi minuti, tranne `neighbour_lift.py` che ne vuole dieci.
 
-```
-uv run python -u scripts/audit/neighbour_lift.py --readout PLEKHG6 --of TNFRSF1A \
-  --progress data/phase1/plekhg6_lift.csv
-```
-
-**Già fatti, entrambi i baseline della regola 10:**
+**Fatti, entrambi i baseline della regola 10:**
 
 | | file | TNFRSF1A | mediana degli altri 58 | percentile |
 |---|---|---|---|---|
 | appaiato (Resting) | `agreement_baseline_resting.csv` | **−0,4847** | −0,0217 | **100,0** |
 | spaiato (Re-stimulated) | `agreement_baseline_restim.csv` | −0,3123 | −0,0366 | 98,3 |
+
+E la forma dell'intera distribuzione appaiata, che è più informativa del solo percentile: media −0,0305,
+sd 0,1057, **TNFRSF1A a 4,30 deviazioni standard**, 43 geni su 59 negativi. Gli otto estremi negativi sono
+TNFRSF1A, SLA2, TBX21, CD247, VAV1, CD2, EMP1, GATA3 — cioè, per sei su otto, il macchinario centrale di
+una cellula T. **Anomalia non spiegata:** GRAP, anch'esso un adattatore del TCR, sta a +0,3105, dalla parte
+sbagliata.
 
 ## Che cosa è stato sistemato oggi, e perché conta
 
@@ -80,10 +80,13 @@ uv run python -u scripts/audit/neighbour_lift.py --readout PLEKHG6 --of TNFRSF1A
 
 ## Il prossimo passo, nell'ordine
 
-1. Leggere il controllo su PLEKHG6 quando finisce. **Se PLEKHG6 si muove sotto molte perturbazioni**, il
-   numero su TNFRSF1A non dice niente e la voce del quaderno va corretta; se si muove quasi solo sotto
-   TNFRSF1A, restano in piedi le due spiegazioni (biologia o prossimità sul locus) e serve un controllo
-   diverso per separarle — un gene confinante perturbato altrove.
+1. **Un test di arricchimento vero**, che è l'unica cosa che manca al risultato più interessante di oggi.
+   I geni dove le due direzioni si oppongono sono i geni centrali della cellula T — sei degli otto estremi:
+   CD247 (catena ζ del CD3), VAV1 e SLA2 (adattatori del TCR), CD2 (adesione), TBX21 e GATA3 (regolatori
+   maestri di Th1 e Th2). **Ma è una classifica, non un arricchimento**, e `agreement_spread.py` lo dice
+   stampandolo. Per dire «arricchito» serve un insieme di geni definito (Reactome «TCR signaling», CC0) e un
+   test contro di esso. Piccolo, fattibile, e trasformerebbe un'osservazione in una misura. **È anche il
+   primo pezzo utile della fase 2**, perché quella parte da Reactome comunque.
 2. **Decidere che cosa fare del caso di prova**, perché il passo che c'era scritto qui non esiste più.
    «Rifare lo stesso su PLEKHG6» è **impossibile**: PLEKHG6 non è perturbato in nessuno dei due
    esperimenti, e nel CRISPRi non è nemmeno fra i 10.282 geni misurati. Quindi *quale* dei due geni del

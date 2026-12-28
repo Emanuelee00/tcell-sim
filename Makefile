@@ -32,6 +32,7 @@ audit:  # ask of the results already on disk what is questionable about them
 	uv run python scripts/audit/stimulation_power.py --gene TNFRSF1A
 	uv run python scripts/audit/neighbour_lift.py --readout PLEKHG6 --of TNFRSF1A \
 	  --progress data/phase1/plekhg6_lift.csv
+	uv run python scripts/audit/agreement_spread.py data/phase1/agreement_baseline_resting.csv
 
 data:  # fetch the large files a phase needs, resuming; nothing is fetched twice
 	uv run python scripts/data/activation_matrix.py --condition re-stimulated

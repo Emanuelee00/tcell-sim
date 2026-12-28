@@ -60,8 +60,10 @@ scripts/          the deterministic work of rule 8, in four groups by what each 
                   failure to measure, which is the difference between a finding and a
                   shrug, and neighbour_lift.py asks whether one perturbation moved one
                   readout gene in particular or whether they all do, which is rule 10
-                  pointed at a suspected artifact. Separate from data/ because fetching a
-                  number and doubting one are different jobs
+                  pointed at a suspected artifact, and agreement_spread.py says what a
+                  whole sweep's distribution looks like rather than only where one gene
+                  sits in it, while refusing to call a ranking an enrichment. Separate
+                  from data/ because fetching a number and doubting one are different jobs
   colab/          running work on a rented machine when this one is too small:
                   colab_snapshot.py packs what a run produced, colab_pull.sh fetches it
                   every two minutes, colab_drive_snapshot.py joins the two on the VM
