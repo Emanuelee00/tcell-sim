@@ -1,7 +1,7 @@
 # The project's commands. `make` alone lists them.
 # Every rule a CLAUDE.md states and a command can decide is checked here, so a rule is never only an intention.
 
-.PHONY: help check lint env structure rules findings test
+.PHONY: help check lint env structure rules findings test data data-size data-clean
 
 help:  # list the commands
 	@grep -hE '^[a-z][a-z-]*:.*#' $(MAKEFILE_LIST) | sed 's/:.*#/\t/' | expand -t24
@@ -27,3 +27,15 @@ findings:  # every entry of the notebook is whole and its source resolves
 
 test:  # the project's own tests
 	uv run pytest -q
+
+data:  # fetch the large files a phase needs, resuming; nothing is fetched twice
+	uv run python scripts/data/activation_matrix.py --condition re-stimulated
+	uv run python scripts/data/activation_matrix.py --condition resting
+
+data-size:  # what data/ is costing right now, largest first
+	@du -h -d 2 data 2>/dev/null | sort -rh | head -15 || echo "no data/ yet"
+
+data-clean:  # give the disk back: delete only what `make data` can fetch again
+	@find data -name '*.h5Seurat' -o -name '*.raw.partial' | xargs -r du -h
+	@find data -name '*.h5Seurat' -o -name '*.raw.partial' | xargs -r rm -f
+	@echo 'gone. make data fetches them again, resuming and CRC-checked.'

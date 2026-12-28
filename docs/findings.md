@@ -242,3 +242,13 @@ true. It belongs to this project alone and travels by being copied.
 - **Value:** Dei 73 geni bersaglio del CRISPRa (74 livelli meno NO-TARGET), 62 compaiono anche fra le 33.983 perturbazioni del CRISPRi nella condizione Rest. Quattro dei 73 non hanno cellule, quindi i geni davvero confrontabili sono al massimo 58.
 - **Source:** scripts/data/agreement_baseline.py
 - **Matters:** E la dimensione del campione su cui poggia la regola 10 per l'accordo fra le due direzioni: senza, -0,31 non si puo collocare.
+
+## 2026-12-28 · GEO serve il CRISPRa grezzo, non quello normalizzato: 36.755 x 103.805, e non sostituisce l'oggetto Zenodo
+- **Value:** GSE190604 pubblica quattro file supplementari: matrix.mtx.gz 950 MB, barcodes 419 KB, features 327 KB, guide calls 1,0 MB. L'intestazione della matrice, letta con una richiesta range da 400 byte sui 950 MB, dice '36755 103805 264594772': conteggi interi di CellRanger 5.0.1, 36.755 feature e 103.805 codici a barre, cioe tutte le cellule prima del filtraggio e tutte e due le condizioni insieme. L'oggetto degli autori ha 23.384 feature SCT e 28.453 cellule della sola condizione ristimolata.
+- **Source:** https://ftp.ncbi.nlm.nih.gov/geo/series/GSE190nnn/GSE190604/suppl/
+- **Matters:** Chiude la domanda se ci fosse un modo piu furbo del download: no. Il .mtx.gz e gzip, cioe un flusso unico senza accesso casuale, e Matrix Market e testo per coordinate non ordinato per colonna, quindi nemmeno decompresso si potrebbe saltare a una cellula. E soprattutto sono conteggi grezzi: per arrivare ai numeri degli autori servirebbe rifare filtraggio, assegnazione dei donatori e SCTransform, e il cancello che riproduce la loro tabella diventerebbe irraggiungibile.
+
+## 2026-12-28 · Un walk che finisce puo perdere tutto: finish() cancella i parziali e non scrive il finale
+- **Value:** Lo sweep del 28 dicembre 2026 ha misurato 59 geni in circa un'ora, stampato il verdetto e lasciato zero file su disco. resuming.finish() cancella <nome>.partial e <nome>.progress e si fida che il chiamante abbia gia scritto il file finale; agreement_baseline.py non lo faceva. I numeri sono sopravvissuti solo perche erano stati stampati anche a schermo.
+- **Source:** scripts/data/agreement_baseline.py
+- **Matters:** La regola 'solo un lavoro finito porta il nome finale' protegge dal kill a meta, non dal chiamante che dimentica di scrivere: sono due difetti diversi e il secondo e piu subdolo, perche il run sembra riuscito. Corretto con _save() prima di finish() e fissato da due test che provano proprio quell'ordine.
