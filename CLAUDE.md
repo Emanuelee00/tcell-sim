@@ -68,8 +68,11 @@ scripts/          the deterministic work of rule 8, in four groups by what each 
   checks/         the repository checking itself: structure_check.py (`make structure`),
                   rules_check.py (`make rules`), findings.py (`make findings`) and
                   check_environments.py, what this machine can run now (`make env`)
-studies/          one folder per reproduction: its protocol, its code, its results
-                  together. vecoli-reproduction/ closed phase 0 on 27/12/2026
+studies/          one folder per piece of work: how it was done, its code, its results
+                  together. vecoli-reproduction/ closed phase 0 on 27/12/2026;
+                  tnfrsf1a-two-directions/ holds phase 1's method, which says plainly that
+                  it was written after the results and which of its controls were born of
+                  them -- the numbers themselves stay in docs/findings.md, one place only
 tests/            mirrors src/tcell_sim/ and scripts/: expression/, results/,
                   scripts/<group>/, studies/. conftest.py holds the one .h5ad builder
                   every test uses, and puts the script folders on the path once
